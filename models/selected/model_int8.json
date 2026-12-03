@@ -1,0 +1,37 @@
+{
+  "arch": "C_mlp16_8",
+  "input_scale": 0.01968503937007874,
+  "class_names": [
+    "MAIN_OUVERTE",
+    "POING_FERME",
+    "GAUCHE",
+    "DROITE",
+    "SIGNE_V",
+    "POUCE_LEVE",
+    "AUTRE"
+  ],
+  "threshold_u8": 237,
+  "layers": [
+    {
+      "zp_in": 0,
+      "zp_out": -128,
+      "s_in": 0.01968503937007874,
+      "s_out": 0.03539877124861175,
+      "relu": true
+    },
+    {
+      "zp_in": -128,
+      "zp_out": -128,
+      "s_in": 0.03539877124861175,
+      "s_out": 0.09961912117752375,
+      "relu": true
+    },
+    {
+      "zp_in": -128,
+      "zp_out": 52,
+      "s_in": 0.09961912117752375,
+      "s_out": 0.3212544609518612,
+      "relu": false
+    }
+  ]
+}

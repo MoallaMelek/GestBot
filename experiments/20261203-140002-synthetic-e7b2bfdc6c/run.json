@@ -1,0 +1,255 @@
+{
+  "run_id": "20261203-140002-synthetic-e7b2bfdc6c",
+  "created": "2026-12-03T14:00:44",
+  "git_commit": "unknown",
+  "dataset_version": "synthetic-e7b2bfdc6c",
+  "contains_synthetic": true,
+  "contains_real": false,
+  "split": {
+    "train": [
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S08",
+      "S09",
+      "S10"
+    ],
+    "val": [
+      "S01"
+    ],
+    "test": [
+      "S06",
+      "S07"
+    ]
+  },
+  "seed": 42,
+  "config": {
+    "project": {
+      "name": "GestBot",
+      "config_version": 1
+    },
+    "classes": [
+      {
+        "name": "MAIN_OUVERTE",
+        "leds": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "name": "POING_FERME",
+        "leds": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "GAUCHE",
+        "leds": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "DROITE",
+        "leds": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "SIGNE_V",
+        "leds": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "name": "POUCE_LEVE",
+        "leds": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "AUTRE",
+        "leds": null
+      }
+    ],
+    "features": {
+      "n_landmarks": 21,
+      "scale_ref": [
+        0,
+        9
+      ],
+      "min_scale_px": 12,
+      "clip": 2.5,
+      "max_out_of_frame": 4
+    },
+    "camera": {
+      "index": 0,
+      "width": 640,
+      "height": 480,
+      "mirrored": false
+    },
+    "vision": {
+      "min_detection_confidence": 0.6,
+      "min_tracking_confidence": 0.5,
+      "max_num_hands": 1,
+      "model_path": "models/mediapipe/hand_landmarker.task"
+    },
+    "split": {
+      "n_train": 7,
+      "n_val": 1,
+      "n_test": 2,
+      "seed": 42
+    },
+    "training": {
+      "seed": 42,
+      "epochs": 60,
+      "batch_size": 64,
+      "patience": 40,
+      "learning_rates": [
+        0.003
+      ],
+      "l2": [
+        0.0
+      ],
+      "augment": {
+        "noise_std": 0.02,
+        "scale_jitter": 0.05,
+        "rotation_deg": 6.0,
+        "copies": 2
+      }
+    },
+    "quantization": {
+      "input_scale_from_clip": true,
+      "calibration_samples": 2000,
+      "max_accuracy_drop_pts": 2.0,
+      "parity_min_samples": 200,
+      "parity_tolerance": 1
+    },
+    "decision": {
+      "confirmations": 2,
+      "default_threshold_u8": 153,
+      "link_timeout_ms": 600
+    },
+    "serial": {
+      "baudrate": 115200,
+      "port": "/dev/ttyACM0",
+      "protocol_version": 1
+    },
+    "network": {
+      "host": "0.0.0.0",
+      "port": 5600,
+      "jpeg_quality": 80,
+      "connect_timeout_s": 5.0,
+      "max_fps": 20
+    },
+    "budgets": {
+      "flash_bytes": 25600,
+      "ram_bytes": 1536,
+      "inference_ms": 20,
+      "latency_ms": 400,
+      "false_actions_per_10min": 2,
+      "accuracy_unseen": 0.9,
+      "accuracy_per_condition": 0.85
+    },
+    "collection": {
+      "target_participants": 10,
+      "samples_per_class": 40,
+      "min_interval_s": 0.35,
+      "min_feature_distance": 0.08
+    }
+  },
+  "n_train": 1855,
+  "n_train_augmented": 5565,
+  "n_val": 275,
+  "class_names": [
+    "MAIN_OUVERTE",
+    "POING_FERME",
+    "GAUCHE",
+    "DROITE",
+    "SIGNE_V",
+    "POUCE_LEVE",
+    "AUTRE"
+  ],
+  "results": {
+    "A_logreg": {
+      "params": 301,
+      "macs": 294,
+      "best_hparams": {
+        "lr": 0.003,
+        "l2": 0.0
+      },
+      "epochs": 60,
+      "val_acc": 0.9018181818181819,
+      "val_macro_f1": 0.8913253105797277,
+      "grid": [
+        {
+          "lr": 0.003,
+          "l2": 0.0,
+          "val_acc": 0.9018181818181819,
+          "val_macro_f1": 0.8913253105797277,
+          "epochs": 60
+        }
+      ],
+      "cv": null,
+      "cv_macro_f1_mean": null,
+      "cv_macro_f1_std": null
+    },
+    "B_mlp8": {
+      "params": 407,
+      "macs": 392,
+      "best_hparams": {
+        "lr": 0.003,
+        "l2": 0.0
+      },
+      "epochs": 60,
+      "val_acc": 0.92,
+      "val_macro_f1": 0.914824397214872,
+      "grid": [
+        {
+          "lr": 0.003,
+          "l2": 0.0,
+          "val_acc": 0.92,
+          "val_macro_f1": 0.914824397214872,
+          "epochs": 60
+        }
+      ],
+      "cv": null,
+      "cv_macro_f1_mean": null,
+      "cv_macro_f1_std": null
+    },
+    "C_mlp16_8": {
+      "params": 887,
+      "macs": 856,
+      "best_hparams": {
+        "lr": 0.003,
+        "l2": 0.0
+      },
+      "epochs": 60,
+      "val_acc": 0.9309090909090909,
+      "val_macro_f1": 0.9284180459440313,
+      "grid": [
+        {
+          "lr": 0.003,
+          "l2": 0.0,
+          "val_acc": 0.9309090909090909,
+          "val_macro_f1": 0.9284180459440313,
+          "epochs": 60
+        }
+      ],
+      "cv": null,
+      "cv_macro_f1_mean": null,
+      "cv_macro_f1_std": null
+    }
+  }
+}

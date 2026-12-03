@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gestbot"
+version = "1.0.0"
+description = "GestBot — commande de trois LED par gestes de la main (TinyML int8 sur Arduino Uno)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pyyaml>=6",
+  "pyserial>=3.5",
+  "opencv-python>=4.8",
+]
+
+[project.optional-dependencies]
+vision = ["mediapipe>=0.10.14"]
+train = ["tensorflow>=2.16", "scikit-learn>=1.4", "matplotlib>=3.8", "pandas>=2.0"]
+studio = ["flask>=3.0"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+gestbot = "gestbot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gestbot = ["studio/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: entraînement complet (exclu par défaut avec -m 'not slow')",
+  "synthetic: test exécuté sur des données SYNTHÉTIQUES, pas sur des observations réelles",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"

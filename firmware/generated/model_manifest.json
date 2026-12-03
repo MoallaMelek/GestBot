@@ -1,0 +1,21 @@
+{
+  "run_id": "20261203-140002-synthetic-e7b2bfdc6c",
+  "dataset_version": "synthetic-e7b2bfdc6c",
+  "synthetic": true,
+  "selected": "C_mlp16_8",
+  "arch": "C_mlp16_8",
+  "model_id": "0xCE2F45C8",
+  "threshold_u8": 237,
+  "n_params": 887,
+  "n_macs": 856,
+  "flash_param_bytes": {
+    "weights": 856,
+    "biases": 124,
+    "requant": 155,
+    "softmax_lut": 512,
+    "total": 1647
+  },
+  "fw_version": "1.0",
+  "protocol_version": 1,
+  "generated": "2026-12-03T14:00:44"
+}

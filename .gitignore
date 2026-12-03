@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+logs/
+*.so
+models/mediapipe/*.task
+data/raw/REAL/**/*.jpg
+data/raw/REAL/**/*.png
+.env
+*.key
+.venv/

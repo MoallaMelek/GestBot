@@ -1,0 +1,93 @@
+# GestBot — configuration centrale versionnée.
+# Toute valeur partagée (classes, normalisation, quantification, protocole) vient d'ici.
+# Les en-têtes C (firmware/generated) sont régénérés à partir de ce fichier : ne pas les éditer à la main.
+
+project:
+  name: GestBot
+  config_version: 1
+
+classes:                      # ordre = indice de sortie du modèle (ne pas réordonner)
+  - {name: MAIN_OUVERTE, leds: [1, 1, 1]}   # [rouge, jaune, verte]
+  - {name: POING_FERME,  leds: [0, 0, 0]}
+  - {name: GAUCHE,       leds: [1, 0, 0]}
+  - {name: DROITE,       leds: [0, 0, 1]}
+  - {name: SIGNE_V,      leds: [0, 1, 0]}
+  - {name: POUCE_LEVE,   leds: [1, 0, 1]}
+  - {name: AUTRE,        leds: null}         # état inchangé
+
+features:
+  n_landmarks: 21
+  # Repère "utilisateur" : x > 0 = droite DE L'UTILISATEUR, y > 0 = haut.
+  # Échelle : distance poignet (0) → base du majeur (9) dans l'image.
+  scale_ref: [0, 9]
+  min_scale_px: 12            # main trop petite / dégénérée → trame invalide
+  clip: 2.5                   # |coordonnée| saturée avant quantification (p99.9 observé ≈ 2,2)
+  max_out_of_frame: 4         # > N landmarks hors image → main partielle → NO_HAND
+
+camera:
+  index: 0
+  width: 640
+  height: 480
+  # true si l'image reçue est déjà en miroir (aperçu "selfie").
+  # Réglé par `gestbot calibrate`. Webcam brute = false.
+  mirrored: false
+
+vision:
+  min_detection_confidence: 0.6
+  min_tracking_confidence: 0.5
+  max_num_hands: 1
+  model_path: models/mediapipe/hand_landmarker.task
+
+split:                        # découpage par participant (cahier des charges §4)
+  n_train: 7
+  n_val: 1
+  n_test: 2
+  seed: 42
+
+training:
+  seed: 42
+  epochs: 400
+  batch_size: 64
+  patience: 40
+  learning_rates: [0.003, 0.01]
+  l2: [0.0, 0.0001]
+  augment: {noise_std: 0.02, scale_jitter: 0.05, rotation_deg: 6.0, copies: 2}
+
+quantization:
+  input_scale_from_clip: true # s_in = clip / 127, zp = 0 (le Pi envoie directement les int8)
+  calibration_samples: 2000
+  max_accuracy_drop_pts: 2.0
+  parity_min_samples: 200
+  parity_tolerance: 1
+
+decision:
+  confirmations: 2            # prédictions consécutives identiques
+  default_threshold_u8: 153   # ≈ 0.60 ; remplacé par le seuil réglé sur la validation
+  link_timeout_ms: 600
+
+serial:
+  baudrate: 115200
+  port: /dev/ttyACM0
+  protocol_version: 1
+
+network:
+  host: 0.0.0.0
+  port: 5600
+  jpeg_quality: 80
+  connect_timeout_s: 5.0
+  max_fps: 20
+
+budgets:                      # cahier des charges §5
+  flash_bytes: 25600
+  ram_bytes: 1536
+  inference_ms: 20
+  latency_ms: 400
+  false_actions_per_10min: 2
+  accuracy_unseen: 0.90
+  accuracy_per_condition: 0.85
+
+collection:
+  target_participants: 10
+  samples_per_class: 40
+  min_interval_s: 0.35        # anti-doublon : délai mini entre deux captures
+  min_feature_distance: 0.08  # anti-doublon : distance mini à la capture précédente

@@ -1,0 +1,14 @@
+{
+  "runs": [
+    {
+      "run_id": "20261203-140002-synthetic-e7b2bfdc6c",
+      "dataset_version": "synthetic-e7b2bfdc6c",
+      "synthetic": true,
+      "val_macro_f1": {
+        "A_logreg": 0.8913253105797277,
+        "B_mlp8": 0.914824397214872,
+        "C_mlp16_8": 0.9284180459440313
+      }
+    }
+  ]
+}
