@@ -37,6 +37,7 @@ class StepResult:
     vision_ms: float | None = None
     float_probs: list[float] | None = None
     sent: bool = False
+    streak: int = 0
     timings: dict = field(default_factory=dict)
 
 
@@ -87,6 +88,7 @@ class GestBotRuntime:
             r.applied = res.applied
             r.flags = res.flags
             r.inference_us = res.inference_us
+            r.streak = res.streak
             r.link_rtt_ms = rtt
         self.last = r
         self._log(r)

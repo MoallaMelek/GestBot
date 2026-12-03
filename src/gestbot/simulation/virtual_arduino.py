@@ -15,6 +15,8 @@ _LOCK = threading.Lock()   # une seule instance du cœur C par processus (état 
 
 
 class VirtualArduino:
+    backend = "c"
+
     def __init__(self, clock=None, lib=None) -> None:
         self.lib = lib or load_library()
         self._clock = clock or (lambda: time.monotonic())

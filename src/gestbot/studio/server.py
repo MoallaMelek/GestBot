@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..communication.link import ArduinoLink, expected_model_id, make_transport_factory
+from ..communication.link import ArduinoLink, expected_model_id, make_transport_factory, virtual_factory
 from ..config import REPO_ROOT, classes, load_config
 from ..monitoring.telemetry import Telemetry
 from ..runtime import GestBotRuntime
@@ -81,6 +81,12 @@ class Studio:
         self.last_det = None
         self.last_size = None
         self._float = self._load_float()
+        self.model_kind = "official"          # "official" (models/selected) ou "personal"
+        self.backend = None
+        self.applied_count = 0
+        self.rec = {"label": None, "until": 0.0, "need": 0}
+        self.samples: dict[str, list] = {n: [] for n in self.names}
+        self.train_job: dict = {"state": "idle"}
         self._build()
 
     def _load_float(self):
@@ -91,8 +97,26 @@ class Studio:
         return [(z[f"W{k}"], z[f"b{k}"], bool(z["relu"][k])) for k in range(len(z["relu"]))]
 
     def _build(self) -> None:
-        self.link = ArduinoLink(make_transport_factory(self.device_kind, self.cfg, self.port))
-        self.runtime = GestBotRuntime(self.link, self.cfg, float_model=self._float, telemetry=self.telemetry)
+        exp = None
+        if self.device_kind == "virtual":
+            model = gen = None
+            if self.model_kind == "personal":
+                from ..training.personal import export_personal_headers, load_personal
+                model, _ = load_personal()
+                if model is None:
+                    self.model_kind = "official"
+                else:
+                    exp = model.model_id()
+                    try:
+                        gen = export_personal_headers(model)
+                    except Exception:  # noqa: BLE001
+                        gen = None
+            factory = virtual_factory(model, gen)
+        else:
+            factory = make_transport_factory(self.device_kind, self.cfg, self.port)
+        self.link = ArduinoLink(factory, expected_id=exp)
+        self.runtime = GestBotRuntime(self.link, self.cfg, float_model=self._float if self.model_kind == "official"
+                                      else None, telemetry=self.telemetry)
         self.tracker = None
         if self.source_kind == "webcam":
             import cv2
@@ -112,6 +136,27 @@ class Studio:
     def _event(self, level: str, text: str) -> None:
         self.events.appendleft({"t": time.strftime("%H:%M:%S"), "level": level, "text": text})
 
+    def explain(self, r) -> tuple[str, str]:
+        """Phrase simple qui dit pourquoi les lampes changent… ou pas."""
+        thr = self.link.status.threshold if self.link.status else None
+        if not self.link.connected:
+            return "error", "L'Arduino ne répond pas. " + (self.link.last_error or "")
+        if not r.hand:
+            return "idle", "Montre ta main à la caméra."
+        if r.reason not in ("ok", None):
+            return "warn", "Main incomplète ou trop près du bord : recule un peu."
+        if r.device_class is None:
+            return "idle", "En attente de l'Arduino…"
+        if r.flags & 2:
+            return "warn", f"Le modèle hésite ({r.device_conf}/255, il en faut {thr}). Les lampes ne bougent pas."
+        if r.flags & 4:
+            return "warn", "Geste inconnu : les lampes restent comme elles sont."
+        if r.applied:
+            return "ok", "Confirmé deux fois de suite : les lampes changent."
+        if r.streak < int(self.cfg["decision"]["confirmations"]):
+            return "wait", "Vu une fois. Garde le geste pour confirmer."
+        return "ok", "C'est déjà allumé comme ça."
+
     def switch(self, source: str | None = None, device: str | None = None, port: str | None = None) -> None:
         with self.lock:
             self.link.close()
@@ -128,11 +173,11 @@ class Studio:
     def loop(self) -> None:
         import cv2
 
-        from ..vision.hand_tracker import draw_hand
         n, t_fps = 0, time.time()
         prev_leds = None
         t_ping = 0.0
         while not self.stop.is_set():
+            r = None
             with self.lock:
                 try:
                     ok, frame, *rest = self.cap.read()
@@ -154,19 +199,26 @@ class Studio:
                 size = (frame.shape[1], frame.shape[0])
                 self.last_det, self.last_size = lm, size
                 r = self.runtime.step(lm, size if lm is not None else None, handed, vis_ms)
+                rc = self.rec
+                if rc["label"] and time.time() < rc["until"] and r.features is not None \
+                        and len(self.samples[rc["label"]]) < rc["need"]:
+                    self.samples[rc["label"]].append(np.asarray(r.features, np.float32))
+                elif rc["label"] and (time.time() >= rc["until"] or len(self.samples[rc["label"]]) >= rc["need"]):
+                    rc["label"] = None
                 if self.link.connected and time.time() - t_ping > 2.0:
                     try:
                         self.link.ping()   # STATUS rafraîchi pour l'onglet Diagnostics
                     except ConnectionError:
                         pass
                     t_ping = time.time()
-            view = frame.copy()
-            if lm is not None:
-                draw_hand(view, lm)
-            if not self.cfg["camera"]["mirrored"]:
-                view = cv2.flip(view, 1)
-            if self.source_kind != "webcam":
-                cv2.putText(view, "SOURCE SYNTHETIQUE", (10, 470), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (90, 90, 230), 1)
+            view = frame
+            flip = not self.cfg["camera"]["mirrored"]
+            if flip:
+                view = cv2.flip(view, 1)       # effet miroir : plus naturel pour se voir
+            lm_disp = None
+            if lm is not None:                 # squelette dessiné dans le navigateur
+                w, h = size
+                lm_disp = [[round((w - x) / w if flip else x / w, 4), round(y / h, 4)] for x, y in lm]
             ok, jpg = cv2.imencode(".jpg", view, [cv2.IMWRITE_JPEG_QUALITY, 75])
             n += 1
             if time.time() - t_fps > 1.0:
@@ -174,6 +226,7 @@ class Studio:
                 n, t_fps = 0, time.time()
             name = self.names[r.device_class] if r.device_class is not None else None
             if r.applied:
+                self.applied_count += 1
                 self._event("command", f"commande appliquée : {name} → LED {r.leds:03b}")
             if r.leds is not None and prev_leds is not None and r.leds != prev_leds and not r.applied:
                 self._event("warn", "LED modifiées sans drapeau APPLIED")
@@ -185,7 +238,8 @@ class Studio:
                 "conf": r.device_conf, "scores_int8": r.device_scores, "scores_float": r.float_probs,
                 "leds": r.leds, "applied": r.applied, "low_conf": bool(r.flags & 2), "infer_us": r.inference_us,
                 "rtt_ms": r.link_rtt_ms, "vision_ms": r.vision_ms, "fps": self.fps,
-                "truth": getattr(self.cap, "truth", None),
+                "truth": getattr(self.cap, "truth", None), "lm": lm_disp, "streak": r.streak,
+                "flags": r.flags, "explain": self.explain(r), "applied_count": self.applied_count,
             }
             if r.device_class is not None or not r.hand:
                 self.history.appendleft({"t": time.strftime("%H:%M:%S"), "cls": name or "—", "conf": r.device_conf,
@@ -269,8 +323,66 @@ def create_app(studio: Studio):
         st.update({"names": studio.names, "history": list(studio.history)[:20],
                    "threshold": studio.link.status.threshold if studio.link.status else None,
                    "display": studio.display, "source": studio.source_kind, "device": studio.device_kind,
-                   "led_patterns": {c.name: c.leds for c in classes(studio.cfg)}})
+                   "led_patterns": {c.name: c.leds for c in classes(studio.cfg)},
+                   "backend": getattr(studio.link._t, "backend", "serial") if studio.link.connected else None,
+                   "model_kind": studio.model_kind, "confirmations": studio.cfg["decision"]["confirmations"],
+                   "rec": {"label": studio.rec["label"], "left": max(0.0, studio.rec["until"] - time.time()),
+                           "need": studio.rec["need"]},
+                   "samples": {k: len(v) for k, v in studio.samples.items()}, "train": studio.train_job})
         return jsonify(st)
+
+    @app.post("/api/personal/record")
+    def personal_record():
+        d = request.get_json(force=True)
+        label = d.get("label")
+        if label not in studio.names:
+            return jsonify({"ok": False, "error": "geste inconnu"}), 400
+        if studio.source_kind != "webcam":
+            return jsonify({"ok": False, "error": "Passe la source sur « webcam » pour enregistrer ta main."}), 400
+        if d.get("reset"):
+            studio.samples[label] = []
+        studio.rec = {"label": label, "until": time.time() + float(d.get("seconds", 4)),
+                      "need": len(studio.samples[label]) + int(d.get("frames", 60))}
+        return jsonify({"ok": True})
+
+    @app.post("/api/personal/clear")
+    def personal_clear():
+        studio.samples = {n: [] for n in studio.names}
+        return jsonify({"ok": True})
+
+    @app.post("/api/personal/train")
+    def personal_train():
+        missing = [k for k, v in studio.samples.items() if len(v) < 15]
+        if missing:
+            return jsonify({"ok": False, "error": "Il manque des exemples pour : " + ", ".join(missing)}), 400
+        if studio.train_job.get("state") == "running":
+            return jsonify({"ok": False, "error": "entraînement déjà en cours"}), 400
+
+        def job():
+            from ..training.personal import train_personal
+            studio.train_job = {"state": "running", "progress": 0.0, "loss": []}
+
+            def prog(f, loss):
+                studio.train_job["progress"] = f
+                studio.train_job["loss"].append(loss)
+            try:
+                res = train_personal({k: list(v) for k, v in studio.samples.items()}, progress=prog)
+                studio.model_kind = "personal"
+                studio.switch()
+                studio._event("command", f"modèle personnel chargé ({res['model_id']})")
+                studio.train_job = {"state": "done", "progress": 1.0, "loss": res["loss"],
+                                    "acc": res["holdout_acc_int8"], "model_id": res["model_id"]}
+            except Exception as e:  # noqa: BLE001
+                studio.train_job = {"state": "error", "error": str(e)}
+        threading.Thread(target=job, daemon=True).start()
+        return jsonify({"ok": True})
+
+    @app.post("/api/personal/use")
+    def personal_use():
+        d = request.get_json(force=True)
+        studio.model_kind = "personal" if d.get("model") == "personal" else "official"
+        studio.switch()
+        return jsonify({"ok": True, "model_kind": studio.model_kind})
 
     @app.post("/api/control")
     def control():
@@ -305,7 +417,12 @@ def create_app(studio: Studio):
 
     @app.get("/api/collection")
     def collection():
-        from ..collection.session import collection_status
+        try:
+            from ..collection.session import collection_status
+        except ImportError:
+            return jsonify({"target": studio.cfg["collection"]["samples_per_class"], "names": studio.names,
+                            "target_participants": studio.cfg["collection"]["target_participants"], "rows": [],
+                            "error": "pandas manquant : pip install pandas"})
         df = collection_status(cfg=studio.cfg)
         return jsonify({"target": studio.cfg["collection"]["samples_per_class"],
                         "target_participants": studio.cfg["collection"]["target_participants"],

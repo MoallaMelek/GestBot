@@ -58,8 +58,9 @@ class LinkStats:
 
 class ArduinoLink:
     def __init__(self, transport_factory, strict_model_check: bool = False, result_timeout_s: float = 0.25,
-                 clock=time.monotonic, sleep=time.sleep) -> None:
+                 clock=time.monotonic, sleep=time.sleep, expected_id: int | None = None) -> None:
         self._factory = transport_factory
+        self.expected_id = expected_id
         self._t = None
         self._parser = FrameParser()
         self._seq = 0
@@ -102,7 +103,7 @@ class ArduinoLink:
             self.last_error = "pas de réponse STATUS (firmware absent ou mauvais débit ?)"
             self.close()
             return False
-        exp = expected_model_id()
+        exp = self.expected_id if self.expected_id is not None else expected_model_id()
         self.compatible = (self.status.protocol_version == 1) and (exp is None or exp == self.status.model_id)
         if not self.compatible:
             self.last_error = (f"incompatibilité : firmware modèle 0x{self.status.model_id:08X}, "
@@ -224,11 +225,25 @@ def make_transport_factory(mode: str, cfg: dict | None = None, port: str | None 
         p = port or cfg["serial"]["port"]
         return lambda: SerialTransport(p, cfg["serial"]["baudrate"])
     if mode == "virtual":
-        from ..simulation.virtual_arduino import VirtualArduino
-        return VirtualArduino
+        return virtual_factory()
     raise ValueError(mode)
 
 
 def model_manifest() -> dict:
     p = Path(REPO_ROOT / "firmware" / "generated" / "model_manifest.json")
     return json.loads(p.read_text()) if p.exists() else {}
+
+
+def virtual_factory(model=None, gen_dir=None):
+    """Arduino virtuel : cœur C du firmware si un compilateur C existe, sinon équivalent Python bit-exact."""
+    def make():
+        if model is None or gen_dir is not None:
+            try:
+                from ..simulation.native import build_shared, load_library
+                from ..simulation.virtual_arduino import VirtualArduino
+                return VirtualArduino(lib=load_library(build_shared(gen_dir=gen_dir)))
+            except Exception:  # pas de gcc/clang (Windows), compilation impossible…
+                pass
+        from ..simulation.py_core import PyArduino
+        return PyArduino(model=model)
+    return make

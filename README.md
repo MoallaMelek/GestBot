@@ -32,7 +32,9 @@ seuil de confiance réglé sur la validation. Les LED démarrent éteintes.
 pip install -e ".[vision,train,studio,dev]"
 gestbot download-model            # modèle MediaPipe
 pytest -q                         # tests
-gestbot studio --source webcam    # démo : ta webcam + modèle int8 dans le cœur C du firmware + LED virtuelles
+python -m gestbot studio --source webcam   # démo : ta webcam + modèle int8 dans l'Arduino virtuel + LED virtuelles
+# onglet « Apprendre ma main » : 7 gestes × 5 s, entraînement en quelques secondes (sans TensorFlow)
+# sans compilateur C (Windows), l'Arduino virtuel bascule sur une copie Python bit-exacte du firmware
 ```
 
 ## Commandes principales
