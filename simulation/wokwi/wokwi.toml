@@ -1,0 +1,6 @@
+# Wokwi (extension VS Code ou wokwi-cli) — firmware pré-compilé en mode texte (démo).
+# Régénérer : `gestbot firmware budget` (copie aussi les fichiers ici).
+[wokwi]
+version = 1
+firmware = 'gestbot_uno_wokwi.hex'
+elf = 'gestbot_uno_wokwi.elf'

@@ -1,21 +1,21 @@
 {
-  "run_id": "20261203-140002-synthetic-e7b2bfdc6c",
-  "dataset_version": "synthetic-e7b2bfdc6c",
+  "run_id": "20261203-142007-synthetic-87d6e6c92c",
+  "dataset_version": "synthetic-87d6e6c92c",
   "synthetic": true,
-  "selected": "C_mlp16_8",
-  "arch": "C_mlp16_8",
-  "model_id": "0xCE2F45C8",
-  "threshold_u8": 237,
-  "n_params": 887,
-  "n_macs": 856,
+  "selected": "B_mlp8",
+  "arch": "B_mlp8",
+  "model_id": "0x5895DB6C",
+  "threshold_u8": 168,
+  "n_params": 407,
+  "n_macs": 392,
   "flash_param_bytes": {
-    "weights": 856,
-    "biases": 124,
-    "requant": 155,
+    "weights": 392,
+    "biases": 60,
+    "requant": 75,
     "softmax_lut": 512,
-    "total": 1647
+    "total": 1039
   },
   "fw_version": "1.0",
   "protocol_version": 1,
-  "generated": "2026-12-03T14:00:44"
+  "generated": "2026-12-03T14:32:05"
 }

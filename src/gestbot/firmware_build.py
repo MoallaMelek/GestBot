@@ -238,3 +238,29 @@ def arduino_upload(port: str, fqbn: str = "arduino:avr:uno") -> str:
     if r.returncode != 0:
         raise RuntimeError(r.stderr or r.stdout)
     return r.stdout
+
+
+# ------------------------------------------------------------------------------ Wokwi
+WOKWI = REPO_ROOT / "simulation" / "wokwi"
+
+
+def export_wokwi(sizes_wokwi: dict | None = None) -> list[str]:
+    """Copie le firmware « texte » compilé pour Wokwi (VS Code / wokwi-cli) et génère un projet
+    « à plat » pour wokwi.com (sketch.ino + fichiers du cœur, mode texte activé)."""
+    sizes_wokwi = sizes_wokwi or build_avr("wokwi")
+    out = []
+    for ext in (".hex", ".elf"):
+        src = REPO_ROOT / sizes_wokwi["elf"].replace(".elf", ext)
+        shutil.copy2(src, WOKWI / f"gestbot_uno_wokwi{ext}")
+        out.append(f"gestbot_uno_wokwi{ext}")
+    web = WOKWI / "web"
+    web.mkdir(exist_ok=True)
+    for p in core_files():
+        txt = p.read_text()
+        if p.name == "gb_core.c":
+            txt = "#define GB_DEFAULT_TEXT 1 /* projet wokwi.com : sorties lisibles */\n" + txt
+        (web / p.name).write_text(txt)
+    ino = (SKETCH / "gestbot.ino").read_text().replace('#include "src/gestbot_core/gb_core.h"', '#include "gb_core.h"')
+    (web / "sketch.ino").write_text(ino)
+    shutil.copy2(WOKWI / "diagram.json", web / "diagram.json")
+    return out

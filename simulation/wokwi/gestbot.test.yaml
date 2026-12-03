@@ -1,0 +1,65 @@
+# Scénario d'automatisation Wokwi (wokwi-cli --scenario gestbot.test.yaml).
+# Préparé mais non exécuté dans l'environnement de développement (jeton WOKWI_CLI_TOKEN requis).
+# Les vecteurs !t0..!t6 sont des caractéristiques int8 réelles du jeu de validation
+# (firmware/generated/test_vectors.h) : l'inférence int8 tourne vraiment dans l'Uno simulé.
+name: 'GestBot — six commandes, AUTRE, absence de main'
+version: 1
+author: 'GestBot 4IA3'
+
+steps:
+  - wait-serial: 'S model='
+  # LED éteintes au démarrage
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 0 }
+  - expect-pin: { part-id: 'led_jaune', pin: 'A', value: 0 }
+  - expect-pin: { part-id: 'led_verte', pin: 'A', value: 0 }
+  # GAUCHE (t2) : une seule prédiction ne suffit pas
+  - write-serial: "!t2\n"
+  - wait-serial: 'GAUCHE'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 0 }
+  - write-serial: "!t2\n"
+  - wait-serial: 'APPLIQUE'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 1 }
+  - expect-pin: { part-id: 'led_verte', pin: 'A', value: 0 }
+  # AUTRE (t6) : LED inchangées
+  - write-serial: "!t6\n"
+  - write-serial: "!t6\n"
+  - delay: 100ms
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 1 }
+  # Absence de main : LED inchangées
+  - write-serial: "!n\n"
+  - wait-serial: 'PAS_DE_MAIN'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 1 }
+  # DROITE (t3)
+  - write-serial: "!t3\n"
+  - write-serial: "!t3\n"
+  - wait-serial: 'APPLIQUE'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 0 }
+  - expect-pin: { part-id: 'led_verte', pin: 'A', value: 1 }
+  # MAIN_OUVERTE (t0)
+  - write-serial: "!t0\n"
+  - write-serial: "!t0\n"
+  - wait-serial: 'APPLIQUE'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 1 }
+  - expect-pin: { part-id: 'led_jaune', pin: 'A', value: 1 }
+  - expect-pin: { part-id: 'led_verte', pin: 'A', value: 1 }
+  # SIGNE_V (t4)
+  - write-serial: "!t4\n"
+  - write-serial: "!t4\n"
+  - wait-serial: 'APPLIQUE'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 0 }
+  - expect-pin: { part-id: 'led_jaune', pin: 'A', value: 1 }
+  - expect-pin: { part-id: 'led_verte', pin: 'A', value: 0 }
+  # POUCE_LEVE (t5)
+  - write-serial: "!t5\n"
+  - write-serial: "!t5\n"
+  - wait-serial: 'APPLIQUE'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 1 }
+  - expect-pin: { part-id: 'led_jaune', pin: 'A', value: 0 }
+  - expect-pin: { part-id: 'led_verte', pin: 'A', value: 1 }
+  # POING_FERME (t1)
+  - write-serial: "!t1\n"
+  - write-serial: "!t1\n"
+  - wait-serial: 'APPLIQUE'
+  - expect-pin: { part-id: 'led_rouge', pin: 'A', value: 0 }
+  - expect-pin: { part-id: 'led_jaune', pin: 'A', value: 0 }
+  - expect-pin: { part-id: 'led_verte', pin: 'A', value: 0 }

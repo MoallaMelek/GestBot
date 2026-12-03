@@ -26,6 +26,7 @@ uint8_t gb_parser_feed(gb_parser_t* p, uint8_t byte) {
       }
       return GB_P_NONE;
     case 1: /* en-tête */
+      if (p->idx == 0 && byte == GB_SOF) return GB_P_NONE; /* SOF répété : resynchronisation */
       p->buf[p->idx++] = byte;
       if (p->idx == 4) {
         if (p->buf[0] != GB_PROTO_VERSION) {
