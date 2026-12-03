@@ -15,15 +15,16 @@
   "inference_us_simavr": {
     "min": 2068,
     "max": 2076,
-    "mean": 2072.366666666667,
-    "n": 120,
+    "mean": 2072.28,
+    "n": 200,
     "resolution_us": 4
   },
   "flash_ok": true,
   "ram_ok": true,
   "inference_ok": true,
-  "avr_sim_results": 120,
+  "avr_sim_results": 200,
   "avr_sim_class_mismatches_vs_python": 0,
+  "avr_sim_max_score_diff_vs_python": 0,
   "static_stack_per_function": {
     "gb_requant": 26,
     "gb_model_infer": 51,

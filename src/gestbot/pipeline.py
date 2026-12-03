@@ -102,7 +102,7 @@ def firmware_budget():
     from .firmware_build import export_wokwi
     sizes = build_avr("default")
     export_wokwi(build_avr("wokwi"))
-    X = np.load(SELECTED / "parity_inputs_int8.npy")[:120]
+    X = np.load(SELECTED / "parity_inputs_int8.npy")[:200]
     sched = [(50 + 30 * i, encode_features(i & 0xFF, x)) for i, x in enumerate(X)]
     sim = run_avr_sim(sched, sizes=sizes, extra_ms=100)
     res = [m for m in (decode_device_frame(f) for f in FrameParser().feed(sim["tx"])) if isinstance(m, Result)]
@@ -110,7 +110,9 @@ def firmware_budget():
     # la classe calculée par l'ATmega328P simulé doit être celle du modèle Python int8
     from .training.select import load_selected
     cls, _, _, _ = load_selected().predict_q(X)
+    _, _, probs, _ = load_selected().predict_q(X)
     mism = sum(int(r.cls != cls[k]) for k, r in enumerate(res))
+    score_diff = max(int(abs(int(a) - int(b))) for k, r in enumerate(res) for a, b in zip(r.scores, probs[k]))
     arduino = None
     if arduino_cli():
         try:
@@ -120,6 +122,7 @@ def firmware_budget():
     rep = budget_report(sizes, sim["stats"], us, arduino)
     rep["avr_sim_results"] = len(res)
     rep["avr_sim_class_mismatches_vs_python"] = mism
+    rep["avr_sim_max_score_diff_vs_python"] = score_diff
     rep["static_stack_per_function"] = sizes["stack_usage_static"]["per_function"]
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "firmware_budget.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False))
