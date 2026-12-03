@@ -1,0 +1,50 @@
+{
+  "data": "SYNTHETIC",
+  "arch": "B_mlp8",
+  "hparams": {
+    "lr": 0.01,
+    "l2": 0.0001
+  },
+  "stream_participants": "val",
+  "results": {
+    "autre_x1": {
+      "n_train": 1856,
+      "threshold_u8": 207,
+      "test_accuracy_int8": 0.9547169811320755,
+      "test_macro_f1_int8": 0.9518714119958215,
+      "recall_AUTRE": 0.7466666666666667,
+      "pairs": {
+        "AUTRE→valide": 19,
+        "valide→AUTRE": 5
+      },
+      "val_stream_false_actions_10min": 5,
+      "val_stream_reached": "84/87"
+    },
+    "autre_x3": {
+      "n_train": 2409,
+      "threshold_u8": 216,
+      "test_accuracy_int8": 0.9562043795620438,
+      "test_macro_f1_int8": 0.9612230792087023,
+      "recall_AUTRE": 0.933920704845815,
+      "pairs": {
+        "AUTRE→valide": 15,
+        "valide→AUTRE": 14
+      },
+      "val_stream_false_actions_10min": 5,
+      "val_stream_reached": "86/88"
+    },
+    "autre_x5": {
+      "n_train": 2935,
+      "threshold_u8": 204,
+      "test_accuracy_int8": 0.9466357308584686,
+      "test_macro_f1_int8": 0.9502160301462885,
+      "recall_AUTRE": 0.9354005167958657,
+      "pairs": {
+        "AUTRE→valide": 25,
+        "valide→AUTRE": 21
+      },
+      "val_stream_false_actions_10min": 4,
+      "val_stream_reached": "80/87"
+    }
+  }
+}

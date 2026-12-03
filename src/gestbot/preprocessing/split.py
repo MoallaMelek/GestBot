@@ -73,9 +73,14 @@ def arrays(df: pd.DataFrame, ids: list[str], cfg: dict | None = None):
 
 
 def make_split(df: pd.DataFrame, cfg: dict | None = None) -> Split:
+    """Validation et test ne contiennent que des participants du projet (REAL, ou SYNTHETIC en
+    développement) ; les données PUBLIC (ex. HaGRID) ne servent qu'à l'entraînement."""
     cfg = cfg or load_config()
     s = cfg["split"]
-    split = split_participants(df["participant"].unique(), s["n_train"], s["n_val"], s["n_test"], s["seed"])
+    core = df[df["source"] != "PUBLIC"]["participant"].unique()
+    public = sorted(set(df[df["source"] == "PUBLIC"]["participant"]) - set(core))
+    split = split_participants(core, s["n_train"], s["n_val"], s["n_test"], s["seed"])
+    split = Split(sorted(split.train + public), split.val, split.test)
     assert_no_leakage(split, df)
     return split
 

@@ -1,0 +1,8 @@
+{
+  "n": 805,
+  "max_abs_logit_diff": 0,
+  "max_abs_score_diff": 0,
+  "class_mismatches": 0,
+  "tolerance": 1,
+  "ok": true
+}

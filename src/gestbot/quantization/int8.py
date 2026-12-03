@@ -37,7 +37,9 @@ def quantize_multiplier(m: float) -> tuple[int, int]:
         m0 //= 2
         exp += 1
     shift = -int(exp)
-    if 31 + shift < 1 or 31 + shift > 62:
+    if 31 + shift > 62:
+        return 0, 0  # multiplicateur négligeable : la sortie vaut toujours zp (neurone inactif)
+    if 31 + shift < 1:
         raise ValueError(f"multiplicateur hors plage : {m}")
     return m0, shift
 
@@ -199,7 +201,8 @@ def quantize_model(arch: str, weights: list[tuple], X_calib: np.ndarray, input_s
             zp_y = -128
         else:
             s_y, zp_y = _act_qparams(float(A.min()), float(A.max()))
-        maxabs = np.maximum(np.abs(W).max(axis=0), 1e-8)          # par neurone de sortie
+        maxabs = np.abs(W).max(axis=0)                             # par neurone de sortie
+        maxabs = np.where(maxabs < 1e-6, 1.0, maxabs)              # neurone « mort » : poids nuls
         s_w = (maxabs / 127.0).astype(np.float64)
         wq = np.clip(np.rint(W / s_w), -127, 127).astype(np.int8).T  # (out, in)
         bq = np.rint(b / (s_x * s_w)).astype(np.int64)

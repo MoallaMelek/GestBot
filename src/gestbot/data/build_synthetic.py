@@ -18,7 +18,8 @@ from .synthetic import SOURCE_TAG, make_participants, random_condition, render_l
 
 
 def build(out_dir: Path | None = None, n_participants: int | None = None,
-          per_class: int | None = None, n_sessions: int = 2, seed: int = 7) -> Path:
+          per_class: int | None = None, n_sessions: int = 2, seed: int = 7,
+          other_factor: int = 1) -> Path:
     cfg = load_config()
     n_participants = n_participants or cfg["collection"]["target_participants"]
     per_class = per_class or cfg["collection"]["samples_per_class"]
@@ -31,7 +32,8 @@ def build(out_dir: Path | None = None, n_participants: int | None = None,
             cond = random_condition(rng)  # conditions par séance (+ variations par exemple)
             rows = []
             for label in names:
-                n = per_class // n_sessions + (1 if s < per_class % n_sessions else 0)
+                pc = per_class * (other_factor if label == "AUTRE" else 1)
+                n = pc // n_sessions + (1 if s < pc % n_sessions else 0)
                 for k in range(n):
                     c = dict(cond)
                     if rng.random() < 0.35:

@@ -1,0 +1,85 @@
+{
+  "data": "SYNTHETIC",
+  "duration_s": 600.0,
+  "fps": 15.0,
+  "frames": 9000,
+  "segments": 259,
+  "threshold_u8": 168,
+  "commands_applied": 121,
+  "commands_correct": 111,
+  "false_actions": 10,
+  "false_actions_per_10min": 10.0,
+  "expected_commands": 92,
+  "reached_commands": 88,
+  "command_success_rate": 0.9565217391304348,
+  "latency_ms_from_segment_start": {
+    "p50": 92.80354516133116,
+    "p95": 130.63512595235238,
+    "note": "temps simulé : 2 images de confirmation à fps donné + aller-retour série simulé ; hors capture caméra, réseau et MediaPipe"
+  },
+  "false_action_examples": [
+    {
+      "t": 76.0,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 1
+    },
+    {
+      "t": 132.07,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 7
+    },
+    {
+      "t": 135.67,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 4
+    },
+    {
+      "t": 151.87,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 1
+    },
+    {
+      "t": 170.0,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 0
+    },
+    {
+      "t": 220.27,
+      "segment": "valid",
+      "label": "GAUCHE",
+      "leds": 0
+    },
+    {
+      "t": 250.53,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 0
+    },
+    {
+      "t": 554.93,
+      "segment": "transition",
+      "label": "POUCE_LEVE>GAUCHE",
+      "leds": 0
+    },
+    {
+      "t": 566.93,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 2
+    },
+    {
+      "t": 568.27,
+      "segment": "other",
+      "label": "AUTRE",
+      "leds": 7
+    }
+  ],
+  "device_events": {
+    "BOOT": 1
+  }
+}

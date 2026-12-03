@@ -1,8 +1,8 @@
 {
-  "run_id": "20261203-140002-synthetic-e7b2bfdc6c",
-  "dataset_version": "synthetic-e7b2bfdc6c",
+  "run_id": "20261203-142007-synthetic-87d6e6c92c",
+  "dataset_version": "synthetic-87d6e6c92c",
   "synthetic": true,
-  "selected": "C_mlp16_8",
-  "threshold_u8": 237,
-  "model_id": "0xCE2F45C8"
+  "selected": "B_mlp8",
+  "threshold_u8": 168,
+  "model_id": "0x5895DB6C"
 }

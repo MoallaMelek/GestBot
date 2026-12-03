@@ -93,6 +93,7 @@ class Pose:
     roll: float            # rotation autour de z (vers l'utilisateur)
     yaw: float             # rotation autour de y
     pitch: float           # rotation autour de x
+    absolute_roll: bool = False  # direction de pointage absolue (GAUCHE/DROITE) : non symétrisée main gauche
 
 
 def _thumb(state: str, rng, p: Participant):
@@ -159,7 +160,8 @@ def sample_pose(gesture: str, rng, p: Participant) -> Pose:
     yaw = rng.normal(0, ys)
     if gesture == "POUCE_LEVE" or (gesture == "AUTRE" and roll_mu in (90.0,) and thumb_state == "up"):
         yaw = rng.normal(70, 15)  # paume de profil
-    return Pose(fingers, spread, thumb, rng.normal(roll_mu, rs), yaw, rng.normal(0, ps))
+    absolute = gesture in ("GAUCHE", "DROITE") or roll_mu == 180.0
+    return Pose(fingers, spread, thumb, rng.normal(roll_mu, rs), yaw, rng.normal(0, ps), absolute)
 
 
 def blend(a: Pose, b: Pose, t: float) -> Pose:
@@ -169,6 +171,7 @@ def blend(a: Pose, b: Pose, t: float) -> Pose:
         {f: float(lerp(a.spread[f], b.spread[f])) for f in FINGERS},
         tuple(lerp(a.thumb, b.thumb)),
         float(lerp(a.roll, b.roll)), float(lerp(a.yaw, b.yaw)), float(lerp(a.pitch, b.pitch)),
+        a.absolute_roll if t < 0.5 else b.absolute_roll,
     )
 
 
@@ -209,8 +212,9 @@ def pose_to_3d(pose: Pose, p: Participant, left: bool) -> np.ndarray:
         pts[i0:i0 + 4] = ch
     pts[5:] *= 1.0  # paume unité
     if left:
-        pts[:, 0] *= -1.0  # main gauche = symétrique ; la rotation globale est aussi symétrisée
-        R = _rot(-pose.roll, -pose.yaw, pose.pitch)
+        pts[:, 0] *= -1.0  # main gauche = anatomie symétrique
+        # pointage GAUCHE/DROITE : direction absolue (point de vue utilisateur) ; sinon rotation symétrisée
+        R = _rot(pose.roll if pose.absolute_roll else -pose.roll, -pose.yaw, pose.pitch)
     else:
         R = _rot(pose.roll, pose.yaw, pose.pitch)
     return pts @ R.T
