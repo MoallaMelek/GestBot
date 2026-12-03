@@ -15,6 +15,8 @@ transforme en 42 valeurs normalisées ; l'**Arduino Uno classe le geste en int8*
 | POUCE_LEVE | ● | ○ | ● |
 | AUTRE / pas de main | inchangé | inchangé | inchangé |
 
+<p align="center"><img src="docs/images/studio_demo.gif" alt="GestBot Studio en action : main suivie, carte Arduino et lampes qui s'allument" width="900"></p>
+
 Une commande n'est appliquée qu'après **deux prédictions consécutives identiques** au-dessus d'un
 seuil de confiance réglé sur la validation. Les LED démarrent éteintes.
 
@@ -36,6 +38,25 @@ python -m gestbot studio --source webcam   # démo : ta webcam + modèle int8 da
 # onglet « Apprendre ma main » : 7 gestes × 5 s, entraînement en quelques secondes (sans TensorFlow)
 # sans compilateur C (Windows), l'Arduino virtuel bascule sur une copie Python bit-exacte du firmware
 ```
+
+## GestBot Studio
+
+Interface locale (`python -m gestbot studio --source webcam`, puis http://127.0.0.1:8050) qui montre
+toute la chaîne en direct : la main suivie, la décision prise par le firmware, les trois lampes,
+et une phrase qui dit pourquoi les lampes changent… ou pas.
+
+| En direct | Apprendre ma main |
+|---|---|
+| ![En direct](docs/images/studio_live.png) | ![Apprendre ma main](docs/images/studio_apprendre.png) |
+| Squelette de la main, carte Arduino animée, la page prend la couleur des lampes, défi des six combinaisons. | 7 gestes × 5 s devant la caméra, entraînement en quelques secondes, modèle chargé à chaud dans l'Arduino virtuel. |
+
+| Modèles | Diagnostic |
+|---|---|
+| ![Modèles](docs/images/studio_modeles.png) | ![Diagnostic](docs/images/studio_diagnostic.png) |
+| Les trois modèles imposés, budgets mémoire et temps de l'Uno, figures d'évaluation. | État de la caméra, de l'Arduino (réel ou virtuel), compatibilité du modèle, journal. |
+
+> Les captures utilisent la **main de démonstration générée par ordinateur** (source synthétique) ;
+> les chiffres affichés valident la chaîne logicielle, pas une performance sur de vraies mains.
 
 ## Commandes principales
 
