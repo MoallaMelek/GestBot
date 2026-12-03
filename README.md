@@ -55,7 +55,7 @@ gestbot studio --source webcam    # démo : ta webcam + modèle int8 dans le cœ
 
 ## Documentation
 
-[Architecture](docs/architecture.md) · [Installation](docs/installation.md) ·
+[Exigences](docs/exigences.md) · [Architecture](docs/architecture.md) · [Installation](docs/installation.md) ·
 [Collecte et protocole](docs/collecte.md) · [Modèles](docs/modeles.md) ·
 [Quantification](docs/quantification.md) · [Protocole série](docs/protocole_serie.md) ·
 [Simulation](docs/simulation.md) · [Matériel et câblage](docs/materiel.md) ·

@@ -111,7 +111,7 @@ Dernier audit : 2026-12-03 — `pytest` : 90 tests passés — commit de référ
 | T3 | Scénario continu 10 min | `simulation/scenario.py` | `reports/scenario_10min.json` | VERIFIED (exécution) ; cible O5 non atteinte | — |
 | T4 | Tests synthétiques distingués des réels | marqueur `@pytest.mark.synthetic` | — | VERIFIED | — |
 | **Documentation (MP §17)** |||||
-| DOC1 | Architecture, diagrammes, installation, collecte, entraînement, protocole expérimental, modèles, quantification, protocole série, simulation, câblage, matériel, pins, résistances, Pi, téléversement, démarrage, diagnostic, checklist | `docs/` (13 guides + cahier des charges), `README.md` | — | VERIFIED (relu) | — |
+| DOC1 | Architecture, diagrammes, installation, collecte, entraînement, protocole expérimental, modèles, quantification, protocole série, simulation, câblage, matériel, pins, résistances, Pi, téléversement, démarrage, diagnostic, checklist | `docs/` (14 guides, dont `exigences.md`), `README.md` | — | VERIFIED (relu) | — |
 | DOC2 | Éléments rapport 10–15 p. et soutenance 15 min, sans résultats inventés | `docs/rapport_et_soutenance.md`, `reports/` | — | VERIFIED | — |
 
 ## Écarts assumés / décisions
