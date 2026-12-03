@@ -59,7 +59,8 @@ def build_timeline(duration_s: float = 600.0, seed: int = 3) -> list[Segment]:
 
 
 def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 600.0, fps: float = 15.0,
-                 seed: int = 3, link_rtt_ms: float = 8.0) -> dict:
+                 seed: int = 3, link_rtt_ms: float = 8.0, lib=None,
+                 threshold: int | None = None) -> dict:
     cfg = load_config()
     cl = {c.name: c for c in classes(cfg)}
     rng = np.random.default_rng(seed)
@@ -67,9 +68,12 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
     if participant_ids:
         parts = [p for p in parts if p.pid in participant_ids] or parts
     clock = ManualClock()
-    link = ArduinoLink(lambda: VirtualArduino(clock=clock), clock=clock, sleep=lambda s: clock.advance(s))
+    link = ArduinoLink(lambda: VirtualArduino(clock=clock, lib=lib), clock=clock, sleep=lambda s: clock.advance(s))
     rt = GestBotRuntime(link, cfg)
     assert link.connect(), link.last_error
+    if threshold is not None:
+        link.set_threshold(threshold)
+        link.poll()
     timeline = build_timeline(duration_s, seed)
     dt = 1.0 / fps
     applied_events = []

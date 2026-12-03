@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GestBot Studio</title>
+<style>
+  :root{--bg:#0f1216;--panel:#171b21;--line:#262c35;--txt:#e6e9ee;--mute:#8b94a3;--acc:#5fb98a;
+        --red:#ff4d4d;--yel:#ffcc33;--grn:#36d07a;--warn:#e0a03a;--err:#e05a5a;--int8:#5aa0e0;--f32:#b08ae0}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:18px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:16px;margin:0;letter-spacing:.3px} header h1 b{color:var(--acc)}
+  nav button{background:none;border:0;color:var(--mute);padding:8px 12px;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+  nav button.on{color:var(--txt);border-color:var(--acc)}
+  .badges{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+  .badge.ok{color:var(--acc);border-color:#2f5d45}.badge.bad{color:var(--err);border-color:#6b2c2c}.badge.warn{color:var(--warn);border-color:#6b5020}
+  main{padding:18px 20px;max-width:1380px;margin:auto} section{display:none} section.on{display:block}
+  .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 10px;font-weight:600}
+  #video{width:100%;border-radius:8px;background:#000;aspect-ratio:4/3;object-fit:contain}
+  .gesture{font-size:34px;font-weight:700;letter-spacing:.5px} .sub{color:var(--mute);font-size:13px}
+  .leds{display:flex;gap:22px;justify-content:center;padding:8px 0}
+  .led{width:58px;height:58px;border-radius:50%;background:#2a2f37;border:2px solid #3a414c;transition:.12s}
+  .led.r.on{background:var(--red);box-shadow:0 0 22px var(--red)}.led.y.on{background:var(--yel);box-shadow:0 0 22px var(--yel)}
+  .led.g.on{background:var(--grn);box-shadow:0 0 22px var(--grn)} .ledlbl{text-align:center;color:var(--mute);font-size:12px;margin-top:4px}
+  .bar{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+  .track{position:relative;height:12px;background:#222831;border-radius:6px;overflow:hidden}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--int8);transition:width .1s}
+  .fill.f32{background:var(--f32)} .thr{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--warn)}
+  .bar.top .name{color:var(--txt);font-weight:600} .bar .name{color:var(--mute)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} .kpi{background:#12161b;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .kpi .v{font-size:20px;font-weight:600} .kpi .l{color:var(--mute);font-size:11px}
+  table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--mute);font-weight:500} td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .hist{max-height:260px;overflow:auto;font-size:13px}.hist div{display:flex;gap:10px;padding:3px 0;border-bottom:1px dashed #222}
+  .applied{color:var(--acc);font-weight:600}.muted{color:var(--mute)}
+  .ev{font-size:12px;padding:3px 0;border-bottom:1px dashed #222}.ev.error{color:var(--err)}.ev.warn{color:var(--warn)}.ev.command{color:var(--acc)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+  select,input,button.btn{background:#12161b;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:inherit}
+  button.btn{cursor:pointer} button.btn:hover{border-color:var(--acc)} .seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+  .seg button.on{background:#1f2a24;border-color:var(--acc)}
+  .banner{background:#2a1d14;border:1px solid #6b4a20;color:#f0c27a;padding:8px 12px;border-radius:8px;margin-bottom:12px;font-size:13px}
+  .figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}.figs img{width:100%;background:#fff;border-radius:6px}
+  .cell-ok{color:var(--acc)} .cell-low{color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>GestBot</b> Studio</h1>
+  <nav id="tabs">
+    <button data-t="live" class="on">Live</button><button data-t="collect">Data Collection</button>
+    <button data-t="bench">Model Benchmark</button><button data-t="diag">Diagnostics</button>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+<main>
+<section id="live" class="on">
+  <div id="synth-banner" class="banner" style="display:none">Source SYNTHÉTIQUE : démonstration de la chaîne sans caméra — les gestes affichés ne viennent pas d'une personne.</div>
+  <div class="grid">
+    <div>
+      <div class="card"><img id="video" src="/video" alt="flux vidéo"></div>
+      <div class="card" style="margin-top:16px">
+        <h2>Temps de traitement</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="v" id="k-fps">–</div><div class="l">images / s</div></div>
+          <div class="kpi"><div class="v" id="k-vis">–</div><div class="l">vision (ms)</div></div>
+          <div class="kpi"><div class="v" id="k-rtt">–</div><div class="l">aller-retour série (ms)</div></div>
+          <div class="kpi"><div class="v" id="k-inf">–</div><div class="l">inférence Arduino (µs)</div></div>
+        </div>
+        <div class="sub" style="margin-top:8px" id="k-note"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Geste détecté (classification exécutée par le firmware)</h2>
+        <div class="gesture" id="g-name">—</div>
+        <div class="sub" id="g-sub">en attente…</div>
+        <div class="leds" style="margin-top:12px">
+          <div><div class="led r" id="led0"></div><div class="ledlbl">rouge · gauche</div></div>
+          <div><div class="led y" id="led1"></div><div class="ledlbl">jaune · centre</div></div>
+          <div><div class="led g" id="led2"></div><div class="ledlbl">verte · droite</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Scores des 7 classes</h2>
+        <div class="row"><span class="seg"><button class="btn on" data-d="int8">INT8 (Arduino)</button><button class="btn" data-d="float32">FLOAT32 (référence)</button></span>
+          <span class="muted" style="font-size:12px">seuil <span id="thr-v">–</span>/255</span></div>
+        <div id="bars"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Contrôles</h2>
+        <div class="row">
+          <select id="sel-source"><option value="synthetic">source : synthétique</option><option value="webcam">source : webcam</option></select>
+          <select id="sel-device"><option value="virtual">Arduino : virtuel (cœur C)</option><option value="serial">Arduino : réel (USB)</option></select>
+          <input id="port" placeholder="port (COM3, /dev/ttyACM0)" size="16">
+          <button class="btn" id="apply">Appliquer</button>
+        </div>
+        <div class="row"><label class="muted">seuil</label><input type="range" id="thr" min="0" max="255"><button class="btn" id="reset">RESET LED</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h2>Historique des prédictions</h2><div class="hist" id="hist"></div></div>
+    <div class="card"><h2>Événements</h2><div class="hist" id="events"></div></div>
+  </div>
+</section>
+
+<section id="collect">
+  <div class="grid">
+    <div class="card"><h2>Progression de la collecte réelle (objectif : <span id="c-target"></span> exemples / classe / participant)</h2>
+      <div id="c-table"></div><p class="sub" id="c-summary"></p></div>
+    <div class="card"><h2>Capture depuis la webcam du Studio</h2>
+      <p class="sub">Source « webcam » requise. Pour une collecte longue, préférer <code>gestbot collect --participant P01 --session s1</code> (mode guidé, capture auto, annulation).</p>
+      <div class="row"><input id="c-p" value="P01" size="5"><input id="c-s" value="s1" size="6"><select id="c-l"></select><button class="btn" id="c-go">Capturer</button></div>
+      <div class="row"><select id="c-dist"><option>proche</option><option selected>moyenne</option><option>loin</option></select>
+        <select id="c-ecl"><option>bon</option><option>faible</option></select><select id="c-fond"><option>uni</option><option>charge</option></select>
+        <select id="c-gants"><option>non</option><option>oui</option></select></div>
+      <div class="sub" id="c-msg"></div></div>
+  </div>
+</section>
+
+<section id="bench">
+  <div id="b-banner"></div>
+  <div class="grid"><div class="card"><h2>Comparaison des modèles</h2><div id="b-models"></div><p class="sub" id="b-sel"></p></div>
+  <div class="card"><h2>Budgets embarqués & vérifications</h2><div id="b-budget"></div></div></div>
+  <div class="card" style="margin-top:16px"><h2>Figures (reports/figures)</h2><div class="figs" id="b-figs"></div></div>
+</section>
+
+<section id="diag">
+  <div class="grid"><div class="card"><h2>Composants</h2><div id="d-comp"></div></div>
+  <div class="card"><h2>Arduino</h2><div id="d-dev"></div></div></div>
+  <div class="grid" style="margin-top:16px"><div class="card"><h2>Statistiques de liaison</h2><pre id="d-link" style="font-size:12px;white-space:pre-wrap"></pre></div>
+  <div class="card"><h2>Journal</h2><div class="hist" id="d-ev"></div></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s); let display='int8', tab='live', names=[];
+const pct=v=>v==null?'–':(100*v).toFixed(1)+' %';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===tab));
+  if(tab==='bench')loadBench(); if(tab==='collect')loadCollect(); if(tab==='diag')loadDiag();});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{display=b.dataset.d;
+  document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); post({display});});
+async function post(d){const r=await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});return r.json();}
+$('#apply').onclick=()=>post({source:$('#sel-source').value,device:$('#sel-device').value,port:$('#port').value||undefined});
+$('#thr').onchange=e=>post({threshold:+e.target.value}); $('#reset').onclick=()=>post({reset:true});
+function badge(txt,cls){return `<span class="badge ${cls}">${txt}</span>`}
+async function tick(){
+  try{const s=await (await fetch('/api/state')).json(); names=s.names||names;
+    $('#synth-banner').style.display=s.source==='synthetic'?'block':'none';
+    $('#sel-source').value=s.source; $('#sel-device').value=s.device;
+    $('#badges').innerHTML=badge(s.source==='webcam'?'webcam':'source synthétique',s.source==='webcam'?'ok':'warn')+
+      badge(s.device==='serial'?'Arduino réel':'Arduino virtuel (cœur C)',s.device==='serial'?'ok':'warn')+
+      badge('affichage '+display.toUpperCase(),'')+badge(s.leds==null?'Arduino : pas de réponse':'liaison OK',s.leds==null?'bad':'ok');
+    const lowc=s.low_conf?' · confiance < seuil':'';
+    $('#g-name').textContent=!s.hand?'PAS DE MAIN':(s.cls||'—');
+    $('#g-sub').textContent=(!s.hand?(s.reason==='no_hand'?'aucune commande — LED conservées':'main invalide ('+s.reason+') — aucune commande')
+      :`confiance ${s.conf??'–'}/255${lowc}${s.applied?' · COMMANDE APPLIQUÉE':''}`)+(s.truth?` · vérité démo : ${s.truth}`:'')+(s.handedness?` · main ${s.handedness}`:'');
+    for(let i=0;i<3;i++)$('#led'+i).classList.toggle('on',s.leds!=null&&!!(s.leds&(1<<i)));
+    const thr=s.threshold; $('#thr-v').textContent=thr??'–'; if(thr!=null&&document.activeElement!==$('#thr'))$('#thr').value=thr;
+    const sc=display==='float32'?(s.scores_float||[]).map(v=>v*255):(s.scores_int8||[]);
+    let h=''; const top=sc.length?sc.indexOf(Math.max(...sc)):-1;
+    names.forEach((n,i)=>{const v=sc[i]??0; h+=`<div class="bar ${i===top?'top':''}"><span class="name">${n}</span><div class="track"><div class="fill ${display==='float32'?'f32':''}" style="width:${v/2.55}%"></div>${thr!=null?`<div class="thr" style="left:${thr/2.55}%"></div>`:''}</div><span class="muted">${sc.length?(display==='float32'?(v/255).toFixed(2):v):'–'}</span></div>`});
+    $('#bars').innerHTML=h;
+    $('#k-fps').textContent=s.fps?s.fps.toFixed(1):'–'; $('#k-vis').textContent=s.vision_ms!=null?s.vision_ms.toFixed(1):'–';
+    $('#k-rtt').textContent=s.rtt_ms!=null?s.rtt_ms.toFixed(1):'–'; $('#k-inf').textContent=s.infer_us??'–';
+    $('#k-note').textContent=s.device==='virtual'?'Arduino virtuel : temps d\'inférence = cœur C exécuté sur PC (pas une mesure Uno).':'Arduino réel : temps d\'inférence mesuré par micros() sur la carte.';
+    $('#hist').innerHTML=(s.history||[]).map(x=>`<div><span class="muted">${x.t}</span><span class="${x.applied?'applied':''}">${x.cls}</span><span class="muted">${x.conf??''}</span>${x.applied?'<span class="applied">✓ appliquée</span>':''}</div>`).join('');
+  }catch(e){$('#badges').innerHTML=badge('Studio injoignable','bad')}
+  setTimeout(tick,120);}
+tick();
+async function loadDiag(){const d=await (await fetch('/api/diagnostics')).json();
+  $('#d-comp').innerHTML='<table>'+Object.entries(d.components).map(([k,v])=>`<tr><th>${k}</th><td>${v.kind||''} ${v.label||''}</td><td>${v.connected===false||v.ok===false?'<span class="cell-low">✗</span>':'<span class="cell-ok">✓</span>'} ${v.error||''}</td></tr>`).join('')+'</table>';
+  const s=d.device_status; $('#d-dev').innerHTML=s?`<table><tr><th>protocole</th><td>${s.protocol}</td></tr><tr><th>firmware</th><td>${s.fw}</td></tr><tr><th>modèle (carte)</th><td>${s.model_id}</td></tr><tr><th>modèle attendu</th><td>${d.expected_model_id} ${d.expected_model_id===s.model_id?'<span class="cell-ok">✓ compatible</span>':'<span class="cell-low">✗ ré-exporter/téléverser</span>'}</td></tr><tr><th>seuil</th><td>${s.threshold}</td></tr><tr><th>trames OK / rejetées</th><td>${s.rx_ok} / ${s.rx_bad}</td></tr><tr><th>entraîné sur</th><td>${d.model_manifest.synthetic?'<span class="cell-low">données SYNTHÉTIQUES</span>':'données réelles'}</td></tr></table>`:'<p class="sub">aucun STATUS reçu</p>';
+  $('#d-link').textContent=JSON.stringify(d.link_stats,null,1)+'\ntélémétrie : '+d.telemetry_file;
+  const evs=d.events.map(e=>`<div class="ev ${e.level}">${e.t} ${e.text}</div>`).join(''); $('#d-ev').innerHTML=evs; $('#events').innerHTML=evs;
+  if(tab==='diag')setTimeout(loadDiag,1000);}
+setInterval(async()=>{if(tab==='live'){const d=await (await fetch('/api/diagnostics')).json();$('#events').innerHTML=d.events.map(e=>`<div class="ev ${e.level}">${e.t} ${e.text}</div>`).join('')}},1500);
+async function loadBench(){const d=await (await fetch('/api/benchmark')).json(); const b=d.benchmark;
+  if(!b){$('#b-models').innerHTML='<p class="sub">Aucun benchmark : lancer <code>gestbot pipeline</code>.</p>';return}
+  $('#b-banner').innerHTML=b.synthetic?'<div class="banner">Résultats obtenus sur des données SYNTHÉTIQUES : validation de la chaîne logicielle, pas une performance réelle (O1/O5 à mesurer après collecte).</div>':'';
+  $('#b-models').innerHTML='<table><tr><th>Modèle</th><th>Param.</th><th>MAC</th><th>Flash (o)</th><th>Test f32</th><th>Test int8</th><th>Écart</th></tr>'+
+    Object.entries(b.models).map(([a,m])=>`<tr><td>${a}${a===b.selected?' ★':''}</td><td class="num">${m.params}</td><td class="num">${m.macs}</td><td class="num">${m.flash}</td><td class="num">${pct(m.test_acc_f32)}</td><td class="num">${pct(m.test_acc_int8)}</td><td class="num">${m.drop.toFixed(2)}</td></tr>`).join('')+'</table>';
+  $('#b-sel').textContent=`retenu : ${b.selected} — seuil ${b.threshold_u8}/255 — id ${b.model_id} — dataset ${b.dataset_version}`;
+  const f=d.firmware_budget,p=d.parity,sc=d.scenario_10min; let h='<table>';
+  if(f){h+=`<tr><th>Flash (estim. Arduino)</th><td class="num">${f.flash_bytes_arduino_estimate} / ${f.budget_flash} o</td><td>${f.flash_ok?'✓':'✗'}</td></tr><tr><th>RAM totale (estim.)</th><td class="num">${f.ram_total_arduino_estimate} / ${f.budget_ram} o</td><td>${f.ram_ok?'✓':'✗'}</td></tr>`;
+    if(f.inference_us_simavr)h+=`<tr><th>Inférence (simavr)</th><td class="num">${(f.inference_us_simavr.max/1000).toFixed(2)} / ${f.budget_inference_ms} ms</td><td>${f.inference_ok?'✓':'✗'}</td></tr>`;}
+  if(p)h+=`<tr><th>Parité C/Python int8</th><td class="num">${p.n} ex., écart max ${p.max_abs_score_diff}</td><td>${p.ok?'✓':'✗'}</td></tr>`;
+  if(sc)h+=`<tr><th>Fausses actions (10 min, SIL)</th><td class="num">${sc.false_actions}</td><td>${sc.false_actions<=2?'✓':'✗'}</td></tr>`;
+  $('#b-budget').innerHTML=h+'</table><p class="sub">'+(f?f.measurement_kind:'')+'</p>';
+  $('#b-figs').innerHTML=d.figures.map(n=>`<img src="/figures/${n}" alt="${n}" loading="lazy">`).join('');}
+async function loadCollect(){const d=await (await fetch('/api/collection')).json(); $('#c-target').textContent=d.target;
+  $('#c-l').innerHTML=d.names.map(n=>`<option>${n}</option>`).join('');
+  if(!d.rows.length){$('#c-table').innerHTML='<p class="sub">Aucune donnée réelle collectée pour l\'instant.</p>'}
+  else $('#c-table').innerHTML='<table><tr><th>Participant</th>'+d.names.map(n=>`<th>${n.replace('_',' ')}</th>`).join('')+'<th>séances</th></tr>'+
+    d.rows.map(r=>`<tr><td>${r.index}</td>`+d.names.map(n=>`<td class="num ${r[n]>=d.target?'cell-ok':'cell-low'}">${r[n]}</td>`).join('')+`<td class="num">${r.sessions}</td></tr>`).join('')+'</table>';
+  const tot=d.rows.reduce((a,r)=>a+d.names.reduce((b,n)=>b+Math.min(r[n],d.target),0),0);
+  $('#c-summary').textContent=`${tot} / ${d.target*d.names.length*d.target_participants} exemples utiles (${d.rows.length}/${d.target_participants} participants)`;}
+$('#c-go').onclick=async()=>{const r=await fetch('/api/collect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({participant:$('#c-p').value,session:$('#c-s').value,label:$('#c-l').value,conditions:{distance:$('#c-dist').value,eclairage:$('#c-ecl').value,fond:$('#c-fond').value,gants:$('#c-gants').value}})});
+  const j=await r.json(); $('#c-msg').textContent=j.ok?`✓ capturé (${j.count})`:`✗ ${j.reason||j.error}`; loadCollect();};
+</script>
+</body>
+</html>

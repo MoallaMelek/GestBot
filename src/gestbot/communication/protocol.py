@@ -161,6 +161,8 @@ class FrameParser:
                     self._buf = bytearray()
                     self._state = 1
             elif self._state == 1:  # en-tête VER TYPE SEQ LEN
+                if not self._buf and b == SOF:
+                    continue  # SOF répété : on reste synchronisé sur le dernier
                 self._buf.append(b)
                 if len(self._buf) == 4:
                     if self._buf[0] != VERSION:

@@ -1,0 +1,18 @@
+# Service systemd : démarrage automatique du traitement GestBot sur le Raspberry Pi.
+# Adapter User et WorkingDirectory si le dépôt n'est pas dans /home/pi/GestBot.
+[Unit]
+Description=GestBot - extraction des landmarks et liaison Arduino
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/GestBot
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=/bin/sh -c 'stty -F /dev/ttyACM0 -hupcl || true'
+ExecStart=/home/pi/gestbot-venv/bin/python -m gestbot.cli pi --port /dev/ttyACM0
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

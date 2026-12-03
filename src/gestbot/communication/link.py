@@ -169,6 +169,10 @@ class ArduinoLink:
     def set_threshold(self, value: int) -> None:
         self._send(MsgType.SET_THRESHOLD, bytes([value & 0xFF]))
 
+    def ping(self) -> None:
+        """Demande un STATUS (compteurs de trames, seuil, modèle) sans attendre la réponse."""
+        self._send(MsgType.PING)
+
     def reset_device(self) -> None:
         self._send(MsgType.RESET)
 

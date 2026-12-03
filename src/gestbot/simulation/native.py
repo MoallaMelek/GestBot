@@ -18,25 +18,26 @@ GEN = REPO_ROOT / "firmware" / "generated"
 BUILD = REPO_ROOT / "build" / "host"
 
 
-def _sources_digest() -> str:
+def _sources_digest(gen: Path = GEN) -> str:
     h = hashlib.sha256()
-    for p in sorted(list(INF.glob("*.[ch]")) + list(GEN.glob("*.h"))):
+    for p in sorted(list(INF.glob("*.[ch]")) + list(Path(gen).glob("*.h"))):
         h.update(p.name.encode())
         h.update(p.read_bytes())
     return h.hexdigest()[:12]
 
 
-def build_shared(force: bool = False) -> Path:
+def build_shared(force: bool = False, gen_dir: Path | None = None) -> Path:
+    gen = Path(gen_dir or GEN)
     cc = shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
     if not cc:
         raise RuntimeError("compilateur C introuvable (gcc/clang) pour le simulateur logiciel")
     BUILD.mkdir(parents=True, exist_ok=True)
-    out = BUILD / f"libgestbot_core_{_sources_digest()}.so"
+    out = BUILD / f"libgestbot_core_{_sources_digest(gen)}.so"
     if out.exists() and not force:
         return out
     srcs = [str(p) for p in sorted(INF.glob("*.c"))]
     cmd = [cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
-           f"-I{INF}", f"-I{GEN}", *srcs, "-o", str(out)]
+           f"-I{INF}", f"-I{gen}", *srcs, "-o", str(out)]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
     return out
 
