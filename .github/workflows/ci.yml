@@ -1,0 +1,65 @@
+name: GestBot CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Outils AVR + simavr
+        run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc binutils-avr libsimavr-dev libelf-dev pkg-config
+      - name: Dépendances Python
+        run: pip install -e ".[train,studio,dev]"
+      - name: Lint
+        run: ruff check src tests
+      - name: Sketch Arduino synchronisé avec le cœur C
+        run: python -m gestbot.cli firmware check
+      - name: Tests (parité C/Python, protocole, décision, AVR simulé, bout en bout)
+        run: pytest -q
+      - name: Budgets embarqués (avr-gcc + simavr) — échoue si dépassement
+        run: python -m gestbot.cli firmware budget
+      - name: Parité Python int8 / C int8 (≥ 200 exemples)
+        run: python -m gestbot.cli parity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapports
+          path: reports/
+
+  pipeline-quick:
+    # régression de bout en bout : données synthétiques → entraînement court → export → budgets
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc binutils-avr libsimavr-dev libelf-dev pkg-config
+      - run: pip install -e ".[train,studio,dev]"
+      - run: python -m gestbot.cli pipeline --quick
+
+  arduino-compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core update-index && arduino-cli core install arduino:avr
+      - name: Compilation du sketch pour Arduino Uno
+        run: arduino-cli compile --fqbn arduino:avr:uno firmware/arduino/gestbot
+
+  wokwi:
+    if: ${{ vars.WOKWI_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: wokwi/wokwi-ci-action@v1
+        with:
+          token: ${{ secrets.WOKWI_CLI_TOKEN }}
+          path: simulation/wokwi
+          scenario: gestbot.test.yaml
+          timeout: 20000
