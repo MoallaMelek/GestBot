@@ -148,7 +148,7 @@ son runtime dépasse à lui seul la Flash disponible pour un gain nul sur un MLP
 exemples, `docs/collecte.md`). En attendant, (1) un générateur **synthétique** documenté valide la
 chaîne ; (2) les annotations **publiques HaGRIDv2** (landmarks MediaPipe de personnes réelles, licence
 de type CC BY-SA 4.0) servent à une **évaluation réelle partielle** sur les classes compatibles
-(`docs/donnees_externes.md`, `reports/hagrid/`). GAUCHE / DROITE n'existent dans aucun jeu public
+(`docs/donnees_externes.md`, `reports/benchmark_v2/`). GAUCHE / DROITE n'existent dans aucun jeu public
 compatible : elles exigent la collecte du groupe.
 
 **Outils de simulation** :
@@ -173,12 +173,14 @@ liaison est détectée (EF10), et les chiffres présentés sont ceux de `reports
 - O2 réel (caméra + réseau + MediaPipe + carte) : à mesurer sur le matériel (`gestbot measure session`).
 - HaGRID ne couvre pas GAUCHE / DROITE ; ses photos sont prises de plus loin que notre webcam.
 - Les résultats synthétiques sont optimistes par construction (le modèle apprend le générateur).
+- **Écart mesuré** : 94,2 % en synthétique contre 83,2 % sur des personnes réelles (HaGRID, 5 classes), et 34,5 % de gestes AUTRE réels acceptés comme commandes. Cet écart justifie la collecte du groupe.
+- **O5 non atteint en simulation** : 7,7 fausses commandes / 10 min au meilleur point de fonctionnement admissible (seuil 210). La cible de 2 n'est atteinte qu'en rendant le robot presque sourd (< 85 % de commandes atteintes), ce que le cahier des charges refuse.
 
 ## 13. Matrice de traçabilité
 
 Exigence → implémentation → test → résultat → statut. Statuts : **Vérifié** (preuve exécutée),
 **Vérifié (simulation)**, **À valider** (dépend du matériel ou des participants), **Non atteint**.
-Résultats détaillés et mis à jour : `IMPLEMENTATION_TRACKER.md` et `reports/resultats.md`.
+Résultats détaillés et mis à jour : `IMPLEMENTATION_TRACKER.md`, `reports/resultats.md` (v1) et `reports/benchmark_v2/resultats_v2.md` (v2).
 
 | Exigence | Implémentation | Test / preuve | Résultat | Statut |
 |---|---|---|---|---|
@@ -193,9 +195,10 @@ Résultats détaillés et mis à jour : `IMPLEMENTATION_TRACKER.md` et `reports/
 | EF13 | `studio/` | `test_studio_api…` | conforme | Vérifié |
 | O3, ENF4 | sketch Arduino | CI `arduino-compile` | Flash 7 432 o (23 %), globales 319 o (15 %) | Vérifié (compilation réelle) |
 | ENF5 | `gb_model.c` | simavr 16 MHz | 2,08 ms | Vérifié (simulation) — carte : à mesurer |
-| ENF6 | `select.py` | benchmark | voir `reports/resultats.md` | Vérifié (synthétique) |
-| O1, ENF1 | pipeline complet | test par participant | synthétique : voir §résultats ; HaGRID réel : `reports/hagrid/` ; projet réel : — | À valider (collecte) |
-| O2, ENF2 | runtime + firmware | scénario SIL ; `gestbot measure session` | simulé seulement | À valider (matériel) |
-| O5, ENF3 | décision firmware + modèle | scénario 10 min, graines de test | voir `reports/o5/` | voir tracker |
+| ENF6 | `quantization/int8.py` | banc d'essai v2 (13 modèles) | perte int8 ≤ 0,7 pt (synthétique et HaGRID réel) | Vérifié |
+| O1, ENF1 | pipeline complet | test par personne ; `reports/benchmark_v2/` | 94,2 % [93,4 ; 95,0] sur 20 participants synthétiques nouveaux ; **83,2 % [81,7 ; 84,8] sur 929 personnes réelles HaGRID (5 classes)** ; projet réel : — | Non atteint en réel (5 cl.) ; GAUCHE/DROITE et participants du projet : à valider |
+| O2, ENF2 | runtime + firmware | scénario SIL ; `gestbot measure session` | p50 ≈ 99 ms, p95 ≈ 305 ms (simulé, hors caméra/MediaPipe) | Vérifié (simulation) — réel : à mesurer |
+| O5, ENF3 | décision firmware + modèle | scénario continu, graines de test 201–210 ; `o5_tradeoff.json` | 9,8 / 10 min (seuil 168) ; 7,7 (seuil 210, choisi sur réglage) | **Non atteint (simulation)** ; réel : à mesurer |
 | ENF9 | `gestbot pipeline` | CI `pipeline-quick` | vert | Vérifié |
-| ENF10 | encodage UTF-8, `zig cc` | CI `tests` + `tests-windows` | voir CI | Vérifié |
+| ENF10 | encodage UTF-8, `zig cc` | CI `tests` + `tests-windows` | verts (Linux et Windows) | Vérifié |
+| ENF11 | générateur v2 (plan 2×2 par exemple) | `per_condition.json` | 92,5–95,6 % par condition (synthétique) | Vérifié (synthétique) — réel : à valider |

@@ -28,6 +28,23 @@ seuil de confiance réglé sur la validation. Les LED démarrent éteintes.
 > pour le statut exact de chaque exigence et [`reports/resultats.md`](reports/resultats.md) pour les
 > résultats générés.
 
+### Résultats clés (avec leur nature)
+
+| Indicateur | Valeur | Nature | Source |
+|---|---|---|---|
+| Exactitude int8, 20 participants jamais vus | 94,2 % [93,4 ; 95,0] | SYNTHÉTIQUE | `reports/benchmark_v2/resultats_v2.md` |
+| Exactitude int8, 929 personnes réelles (5 classes sur 7) | 83,2 % [81,7 ; 84,8] (modèle déployé) ; 98,1 % (candidat synthétique + HaGRID, non déployé) | PUBLIC RÉEL (HaGRIDv2) | idem |
+| Flash / variables globales (Uno) | 7 432 o (23 %) / 319 o (15 %) | compilation `arduino-cli` réelle (CI) | job `arduino-compile` |
+| Inférence | 2,08 ms | ATmega328P simulé (simavr) | `reports/firmware_budget.json` |
+| Parité Python ⇄ C ⇄ AVR | 0 écart (805 + 200 exemples) | simulation | `reports/parity.json` |
+| Fausses commandes / 10 min (O5 ≤ 2) | 9,8 (seuil 168) → 7,7 (seuil 210) : **non atteint** | simulation (cœur C, graines de test) | `reports/benchmark_v2/o5_tradeoff.json` |
+
+Mesures sur la carte et sur les participants du projet : **à effectuer** (voir [checklist](docs/checklist_validation_physique.md)).
+
+**Livrables** : [rapport (PDF)](docs/rapport/rapport_gestbot.pdf) · [rapport (DOCX éditable)](docs/rapport/rapport_gestbot.docx) ·
+[support de soutenance (PPTX)](docs/soutenance/slides.pptx) · [cahier des charges](docs/cahier_des_charges.md) ·
+[câblage et mise en service](docs/cablage_et_mise_en_service.md) · [Wokwi pas à pas](docs/wokwi_procedure_manuelle.md)
+
 ## Démarrage rapide
 
 ```bash
@@ -84,7 +101,14 @@ et une phrase qui dit pourquoi les lampes changent… ou pas.
 [Simulation](docs/simulation.md) · [Matériel et câblage](docs/materiel.md) ·
 [Déploiement](docs/deploiement.md) · [Diagnostic](docs/diagnostic.md) ·
 [Checklist de validation physique](docs/checklist_validation_physique.md) ·
-[Données externes](docs/donnees_externes.md) · [Rapport et soutenance](docs/rapport_et_soutenance.md)
+[Données externes](docs/donnees_externes.md) · [Rapport et soutenance](docs/rapport_et_soutenance.md) ·
+[Cahier des charges](docs/cahier_des_charges.md) · [Câblage A/B](docs/cablage_et_mise_en_service.md) ·
+[Soutenance](docs/soutenance/) · [Organisation du groupe](docs/organisation_groupe.md) · [Contribuer](CONTRIBUTING.md) ·
+[Audit final](docs/audit_final.md)
+
+Reproduire le banc d'essai (Docker : `docker build -t gestbot-dev -f docker/Dockerfile.dev docker`) :
+`python scripts/import_hagrid.py --ann-dir <annotations HaGRIDv2>` puis `python scripts/experiment_benchmark.py`,
+`python scripts/o5_tradeoff.py`, `python scripts/report_benchmark.py`, `python scripts/build_docs.py`.
 
 ## Auteur
 

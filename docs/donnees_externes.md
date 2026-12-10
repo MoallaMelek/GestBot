@@ -6,7 +6,7 @@
 |---|---|---|
 | `REAL` (participants du projet, pseudonymes P01…P10) | entraînement, validation, **test**, résultats du rapport | — |
 | `SYNTHETIC` (générateur `src/gestbot/data/synthetic.py`) | développement, tests automatiques, démonstration de la chaîne | être présentées comme des mesures sur des personnes |
-| `PUBLIC` (ex. HaGRID) | enrichissement **de l'entraînement** uniquement | validation, test, sélection du modèle ou du seuil |
+| `PUBLIC` (ex. HaGRID) | entraînement ; **évaluation externe** sur ses propres personnes de validation/test (découpage HaGRID par `user_id`) | être mélangées aux participants du projet dans la validation ou le test du pipeline principal ; décider sur le test HaGRID |
 
 Chaque ligne de données porte sa colonne `source`. Le manifeste de chaque version de dataset
 indique `contains_synthetic` / `contains_real`, et les rapports affichent un bandeau d'avertissement
@@ -26,7 +26,7 @@ Limites connues : pas de vraie image (MediaPipe n'est pas dans la boucle), bruit
 morphologies et façons de faire les gestes moins variées que chez de vrais participants. **Les
 performances mesurées dessus sont optimistes et ne valident pas O1/O5.**
 
-## HaGRID (évalué, non utilisé par défaut)
+## HaGRID (importé et évalué ; non utilisé par le modèle déployé)
 
 - **Contenu** : ~550 k images (v1, 18 gestes + `no_gesture`), étendu à ~1,08 M images et 33 gestes en v2.
   Les annotations contiennent, en plus des boîtes, **21 landmarks** en coordonnées relatives, la main
@@ -46,14 +46,33 @@ performances mesurées dessus sont optimistes et ne valident pas O1/O5.**
 | `*_inverted`, `point` | exclus (ambigus) |
 | — | **GAUCHE / DROITE : aucun équivalent** (index horizontal) |
 
-- **Points d'attention** : prises de vue à 0,5–4 m (souvent plus loin que notre webcam), sens miroir des
-  photos inconnu (sans effet sur les classes symétriques mais pas sur GAUCHE/DROITE), landmarks v2
-  produits automatiquement par MediaPipe, rapport largeur/hauteur à fournir pour reconvertir en pixels.
-- **Outil prêt** : `scripts/import_hagrid.py` convertit les annotations au format brut GestBot avec
-  `source = PUBLIC` ; `make_split` les place uniquement dans l'entraînement.
+- **Import réalisé** (`scripts/import_hagrid.py`, annotations « with landmarks » de HaGRIDv2, 719 Mo — pas les images) :
+  train 7 494 exemples / 4 002 personnes, val 1 488 / 400, test 2 994 / 929 ; **0 personne commune** entre
+  découpages ; ≤ 3 exemples par personne et par classe ; mains < 20 px (poignet → majeur) écartées ;
+  AUTRE = 18 gestes à parts égales. Fichiers produits dans `data/external/hagrid/` (**non versionnés**,
+  licence share-alike) ; `summary.json` donne effectifs et estimation d'aspect.
+- **Résolution / orientation** : non fournie. Le rapport h/w est estimé **sans étiquette sur la validation** :
+  celui qui rend la longueur des segments rigides de la main indépendante de leur orientation (un mauvais
+  rapport étire les os selon leur angle). |corr| moyenne : portrait 1,78 → 0,51 ; paysage 0,56 → 0,39 ;
+  1,0 → 0,13 ; **0,90 → 0,10 (retenu)**. L'hypothèse « portrait 1080×1920 » initiale est donc **réfutée** ; la
+  corrélation résiduelle suggère un mélange d'orientations (bruit supplémentaire sur l'évaluation réelle).
+- **Sens miroir** : inconnu ; sans effet sur les 5 classes symétriques utilisées.
+- **Ce que HaGRID valide** : généralisation à des personnes réelles pour MAIN_OUVERTE, POING_FERME, SIGNE_V,
+  POUCE_LEVE, AUTRE. **Ce qu'il ne valide pas** : GAUCHE, DROITE (aucune donnée), ni nos conditions de prise de vue.
 
-Décision : la collecte réelle (10 participants) reste la source principale. HaGRID n'est à tester
-qu'en expérience séparée (avec et sans), en comparant la validation croisée par participant.
+## Résultats (banc d'essai v2, `reports/benchmark_v2/resultats_v2.md`)
+
+| Modèle | HaGRID test, 5 classes, int8 [IC95 par personnes] | AUTRE réel pris pour une commande |
+|---|---|---:|
+| Déployé (B, entraîné sur synthétique seul) | 83,2 % [81,7 ; 84,8] | 34,5 % |
+| B entraîné synthétique + HaGRID | 98,1 % [97,6 ; 98,6] | 2,5 % |
+
+Protocole commun 5 classes (argmax restreint) ; décision fondée sur les **validations** (`validation_selection.json`),
+le test n'est rapporté qu'une fois.
+
+**Décision** : le modèle déployé n'est pas remplacé tant que (1) l'encadrant n'a pas validé l'effet du
+« share-alike » sur des poids dérivés diffusés publiquement, (2) la collecte du groupe n'a pas confirmé le gain
+(dont GAUCHE/DROITE), (3) la latence p95 du candidat n'est pas ramenée sous 400 ms (voir rapport §12).
 
 Sources : [HaGRID (GitHub)](https://github.com/hukenovs/hagrid), [article HaGRID](https://arxiv.org/abs/2206.08219),
 [article HaGRIDv2](https://arxiv.org/abs/2412.01508).

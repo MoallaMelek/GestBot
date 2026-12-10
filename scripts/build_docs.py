@@ -46,9 +46,15 @@ def browser() -> str | None:
     return None
 
 
+def fix_lists(text: str) -> str:
+    """python-markdown exige une ligne vide avant une liste qui suit un paragraphe."""
+    pat = r"(?m)^((?![ ]*(?:[-*]|\d+\.) )(?![ ]*$)(?!\|).+)\n([ ]*(?:[-*]|\d+\.) )"
+    return re.sub(pat, r"\1\n\n\2", text)
+
+
 def md_to_html(md_path: Path, extra_css: str = "") -> Path:
     import markdown
-    text = md_path.read_text(encoding="utf-8")
+    text = fix_lists(md_path.read_text(encoding="utf-8"))
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc", "sane_lists"])
     html = (f"<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>{md_path.stem}</title>"
             f"<style>{CSS}{extra_css}</style></head><body>{body}</body></html>")

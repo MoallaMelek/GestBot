@@ -1,4 +1,6 @@
-# Éléments pour le rapport (10–15 pages) et la soutenance (15 min)
+# Éléments pour le rapport et la soutenance
+
+> **Mise à jour.** Le rapport rédigé est `docs/rapport/rapport_gestbot.md` (PDF et DOCX générés). La soutenance officielle dure **25 min (10 présentation + 7 démonstration + 8 questions)** : support `docs/soutenance/slides.pptx`, `script_oral.md`, `demo.md`, `questions_reponses.md`, `fiche_revision.md`. Le plan ci-dessous (ancien format de 15 min) est conservé pour l'historique.
 
 Règle : toutes les valeurs viennent de `reports/` (générés). Tant que les données sont synthétiques
 ou qu'une mesure n'a pas été faite sur la carte, écrire « hypothèse » / « à mesurer ».
@@ -18,7 +20,7 @@ ou qu'une mesure n'a pas été faite sur la carte, écrire « hypothèse » / «
 | 9 | Résultats : matrice de confusion, par condition, essai 10 min, latence | `reports/figures/` | 2 |
 | 10 | Limites, pistes, bilan TinyMLOps | tracker | 1 |
 
-## Soutenance (15 min)
+## Soutenance (ancien plan, 15 min)
 
 1. Le besoin et la démo en 30 s (vidéo ou live) — 1 min
 2. Architecture et pourquoi le TinyML (int8 sur l'Uno) — 2 min

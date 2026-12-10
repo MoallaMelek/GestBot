@@ -13,11 +13,11 @@ Dernier audit : 2026-12-03 — `pytest` : 90 tests passés — commit de référ
 
 | ID | Objectif | Cible | État mesuré | Preuve | Statut |
 |---|---|---|---|---|---|
-| O1 | Exactitude personnes jamais vues | ≥ 90 % | 95,3 % int8 sur 2 participants **synthétiques** | `reports/resultats.md` | BLOCKED (collecte réelle) |
+| O1 | Exactitude personnes jamais vues | ≥ 90 % | 94,2 % [93,4 ; 95,0] sur 20 participants **synthétiques** nouveaux ; **83,2 % [81,7 ; 84,8] sur 929 personnes réelles HaGRID, 5 classes** (modèle déployé) ; 98,1 % pour le candidat synthétique + HaGRID (non déployé) | `reports/benchmark_v2/resultats_v2.md` | PARTIAL : non atteint en réel (5 cl.) ; GAUCHE/DROITE et participants du projet BLOCKED (collecte) |
 | O2 | Geste → LED | ≤ 400 ms | simulé : p50 ≈ 96 ms hors caméra/réseau/MediaPipe ; budget estimé 170–250 ms (hypothèse) | `reports/scenario_10min.json` | BLOCKED (matériel) |
-| O3 | Flash / RAM Uno | ≤ 80 % / 75 % | ≈ 7 956 o (24,7 %) / ≈ 484 o (23,6 %) **estimés** (avr-gcc + simavr) | `reports/firmware_budget.json` | VERIFIED (estimation) — mesure arduino-cli BLOCKED |
+| O3 | Flash / RAM Uno | ≤ 80 % / 75 % | arduino-cli (CI) : 7 432 o (23 %) / 319 o de globales (15 %) ; pile mesurée simavr 110 o | job CI `arduino-compile`, `reports/firmware_budget.json` | VERIFIED (compilation réelle) |
 | O4 | Six commandes, états LED | 6 / 6 | 6 / 6 sur les broches d'un ATmega328P **simulé** + cœur C | `tests/test_avr_firmware.py` | VERIFIED (simulation) — physique BLOCKED |
-| O5 | Fausses actions flux continu | ≤ 2 / 10 min | **≈ 10 / 10 min en simulation synthétique — non atteint** | `reports/scenario_10min.json`, `docs/modeles.md` | IN_PROGRESS (cause : AUTRE → valide ; à traiter avec données réelles) |
+| O5 | Fausses actions flux continu | ≤ 2 / 10 min | graines de test 201–210 : 9,8 [7,3 ; 12,3] (seuil 168) ; 7,7 [6,0 ; 9,4] au seuil 210 choisi sur graines de réglage ; ≤ 2 seulement si < 85 % de commandes atteintes (rejeté) | `reports/benchmark_v2/o5_tradeoff.json`, rapport §12 | NOT MET (simulation) — mesure réelle BLOCKED (matériel) |
 
 ## Budgets TinyML (CDC §5)
 
@@ -55,7 +55,7 @@ Dernier audit : 2026-12-03 — `pytest` : 90 tests passés — commit de référ
 | D5 | 10 participants × 7 × 40 = 2 800 réels, plusieurs séances/conditions | outils + `docs/collecte.md` ; état : `gestbot data status` | — | BLOCKED | **0 / 2 800 collectés** (intervention humaine) |
 | D6 | Validation schéma, doublons, coordonnées, labels, stats, déséquilibre | `preprocessing/dataset.py::validate_raw` | `test_validation_*` | VERIFIED | — |
 | D7 | Traçabilité, versionnement, manifeste | `version_dataset` → `data/processed/<v>/`, `data/manifests/` (sha256, git, transformations) | `test_versioned_dataset_has_no_leakage` | VERIFIED | — |
-| D8 | Données publiques : recherche, licence, compatibilité, jamais présentées comme réelles | `docs/donnees_externes.md`, `scripts/import_hagrid.py`, PUBLIC → entraînement seulement | import non exécuté | IMPLEMENTED | téléchargement HaGRID non effectué |
+| D8 | Données publiques : recherche, licence, compatibilité, jamais présentées comme réelles du projet | `docs/donnees_externes.md`, `scripts/import_hagrid.py` (v2, aspect estimé) | import exécuté : 7 494 / 1 488 / 2 994 ex., 0 personne commune ; banc d'essai v2 | VERIFIED | décision de déploiement : licence share-alike à valider par l'encadrant |
 | D9 | Données de test synthétiques clairement identifiées | colonne `source`, manifeste, bandeaux rapports/Studio | `test_reports_have_synthetic_warning` | VERIFIED | — |
 | **Découpage (MP §6)** |||||
 | S1 | Par participant 7/1/2 | `preprocessing/split.py` | `test_split_7_1_2_disjoint`, déterministe | VERIFIED | — |
@@ -104,7 +104,7 @@ Dernier audit : 2026-12-03 — `pytest` : 90 tests passés — commit de référ
 | **TinyMLOps (MP §14, CDC §6)** |||||
 | P1 | Étapes séparées + orchestration | `gestbot …`, `gestbot pipeline` | pipeline exécuté de bout en bout | VERIFIED | — |
 | P2 | Téléversement explicite, appareil requis | `gestbot firmware upload --port` | — | IMPLEMENTED | Arduino |
-| P3 | CI : tests, budgets, parité, régression, compile Arduino, Wokwi | `.github/workflows/ci.yml` | non exécutée sur GitHub | IMPLEMENTED | dépôt GitHub |
+| P3 | CI : tests, budgets, parité, régression, compile Arduino, Wokwi | `.github/workflows/ci.yml` | jobs `tests` (Linux), `tests-windows`, `pipeline-quick`, `arduino-compile` verts ; `wokwi` ignoré sans jeton | VERIFIED | Wokwi : jeton `WOKWI_CLI_TOKEN` |
 | **Tests (MP §15)** |||||
 | T1 | Liste complète des tests | `tests/` (90) | `pytest -q` : 90 passés | VERIFIED | — |
 | T2 | Parité ≥ 200 ex., ±1 | 805 ex. (PC), 200 ex. (AVR) | écart 0 | VERIFIED | — |
