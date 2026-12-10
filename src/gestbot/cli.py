@@ -141,6 +141,15 @@ def main(argv=None):
 
     sp.add_parser("download-model", help="télécharger le modèle MediaPipe")
 
+    p = sp.add_parser("ports", help="lister les ports série (détection de l'Arduino)")
+    p = sp.add_parser("measure", help="mesures matérielles : inference | session (reports/physique/)")
+    p.add_argument("what", choices=["inference", "session"])
+    p.add_argument("--device", default="serial", choices=["serial", "virtual"])
+    p.add_argument("--port", default=None)
+    p.add_argument("--source", default="webcam", choices=["webcam", "scripted"])
+    p.add_argument("--n", type=int, default=200, help="inference : nombre de vecteurs")
+    p.add_argument("--rounds", type=int, default=3, help="session : tours de consignes")
+
     a = ap.parse_args(argv)
     from . import pipeline
     if a.cmd == "pipeline":
@@ -179,6 +188,15 @@ def main(argv=None):
     elif a.cmd == "monitor":
         from .monitoring.telemetry import summarize
         _p(summarize(a.log))
+    elif a.cmd == "ports":
+        from .communication.ports import list_ports
+        _p(list_ports())
+    elif a.cmd == "measure":
+        from . import measure
+        if a.what == "inference":
+            _p(measure.measure_inference(a.device, a.port, a.n))
+        else:
+            _p(measure.run_session(a.device, a.port, a.source, measure.default_plan(a.rounds)))
     elif a.cmd == "download-model":
         from .vision.download import download
         print(download())

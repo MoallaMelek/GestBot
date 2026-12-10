@@ -10,6 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _prebuild_c_core():
+    """Compile le cœur C une fois avant les tests (la 1re compilation peut être lente sous Windows)."""
+    from gestbot.simulation.native import build_shared, find_c_compiler
+    if find_c_compiler():
+        build_shared()
+
+
 @pytest.fixture(scope="session")
 def lib():
     from gestbot.simulation.native import load_library

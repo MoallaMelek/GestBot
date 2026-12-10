@@ -94,6 +94,7 @@ class Pose:
     yaw: float             # rotation autour de y
     pitch: float           # rotation autour de x
     absolute_roll: bool = False  # direction de pointage absolue (GAUCHE/DROITE) : non symétrisée main gauche
+    variant: str = ""            # sous-type (AUTRE : index_haut, ok, …) — traçabilité des erreurs
 
 
 def _thumb(state: str, rng, p: Participant):
@@ -141,7 +142,9 @@ def sample_pose(gesture: str, rng, p: Participant) -> Pose:
         sub = rng.choice(list(OTHER_SPECS))
         if sub == "transition":
             a, b = rng.choice(list(GESTURE_SPECS), size=2, replace=False)
-            return blend(sample_pose(a, rng, p), sample_pose(b, rng, p), float(rng.uniform(0.35, 0.65)))
+            mix = blend(sample_pose(a, rng, p), sample_pose(b, rng, p), float(rng.uniform(0.35, 0.65)))
+            mix.variant = "transition"
+            return mix
         spec = OTHER_SPECS[sub]
     else:
         spec = GESTURE_SPECS[gesture]
@@ -161,7 +164,8 @@ def sample_pose(gesture: str, rng, p: Participant) -> Pose:
     if gesture == "POUCE_LEVE" or (gesture == "AUTRE" and roll_mu in (90.0,) and thumb_state == "up"):
         yaw = rng.normal(70, 15)  # paume de profil
     absolute = gesture in ("GAUCHE", "DROITE") or roll_mu == 180.0
-    return Pose(fingers, spread, thumb, rng.normal(roll_mu, rs), yaw, rng.normal(0, ps), absolute)
+    variant = str(sub) if gesture == "AUTRE" else gesture
+    return Pose(fingers, spread, thumb, rng.normal(roll_mu, rs), yaw, rng.normal(0, ps), absolute, variant)
 
 
 def blend(a: Pose, b: Pose, t: float) -> Pose:
@@ -172,6 +176,7 @@ def blend(a: Pose, b: Pose, t: float) -> Pose:
         tuple(lerp(a.thumb, b.thumb)),
         float(lerp(a.roll, b.roll)), float(lerp(a.yaw, b.yaw)), float(lerp(a.pitch, b.pitch)),
         a.absolute_roll if t < 0.5 else b.absolute_roll,
+        a.variant if t < 0.5 else b.variant,
     )
 
 

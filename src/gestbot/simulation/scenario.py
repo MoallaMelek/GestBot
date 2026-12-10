@@ -30,6 +30,13 @@ class Segment:
     end: float
 
 
+def _count(items) -> dict:
+    out: dict = {}
+    for it in items:
+        out[it] = out.get(it, 0) + 1
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]))
+
+
 def build_timeline(duration_s: float = 600.0, seed: int = 3) -> list[Segment]:
     rng = np.random.default_rng(seed)
     t, segs = 0.0, []
@@ -78,6 +85,7 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
     dt = 1.0 / fps
     applied_events = []
     seg_poses: dict = {}
+    applied_info: dict = {}
     t = 0.0
     si = 0
     frames = 0
@@ -119,13 +127,16 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
         frames += 1
         if r.applied:
             applied_events.append((clock(), t, r.leds, si))
+            applied_info[len(applied_events) - 1] = {"conf": r.device_conf, "cls": r.device_class,
+                                                     "variant": getattr(seg_poses[si], "variant", "")
+                                                     if seg.kind == "other" else ""}
         clock.advance(max(0.0, dt - link_rtt_ms / 2000))
         t += dt
 
     # ----------------------------------------------------------------- analyse
     false_actions, correct, latencies = [], 0, []
     tol = 0.6
-    for _, ts, leds, si in applied_events:
+    for k_ev, (_, ts, leds, si) in enumerate(applied_events):
         seg = timeline[si]
         ok = seg.kind == "valid" and cl[seg.label].led_mask == leds
         if not ok and seg.kind == "transition":
@@ -137,7 +148,8 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
         if ok:
             correct += 1
         else:
-            false_actions.append({"t": round(ts, 2), "segment": seg.kind, "label": seg.label, "leds": leds})
+            false_actions.append({"t": round(ts, 2), "segment": seg.kind, "label": seg.label, "leds": leds,
+                                  **applied_info.get(k_ev, {})})
     # commandes attendues : segments valides dont le motif diffère de l'état précédent
     expected = reached = 0
     state = 0
@@ -173,5 +185,6 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
             "note": "temps simulé : 2 images de confirmation à fps donné + aller-retour série simulé ; "
                     "hors capture caméra, réseau et MediaPipe"},
         "false_action_examples": false_actions[:20],
+        "false_actions_by_variant": _count([f.get("variant") or f["segment"] for f in false_actions]),
         "device_events": link.stats.device_events,
     }

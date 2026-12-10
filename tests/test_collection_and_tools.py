@@ -117,15 +117,23 @@ def test_studio_api_with_virtual_device():
     st = Studio("synthetic", "virtual")
     th = threading.Thread(target=st.loop, daemon=True)
     th.start()
-    time.sleep(1.5)
-    c = create_app(st).test_client()
-    s = c.get("/api/state").get_json()
-    assert s["source"] == "synthetic" and len(s["names"]) == 7 and s["leds"] is not None
-    d = c.get("/api/diagnostics").get_json()
-    assert d["components"]["arduino"]["connected"] and d["device_status"]["model_id"] == d["expected_model_id"]
-    assert c.post("/api/control", json={"threshold": 200}).get_json()["ok"]
-    b = c.get("/api/benchmark").get_json()
-    assert "benchmark" in b or b["figures"] == []
+    try:
+        c = create_app(st).test_client()
+        deadline = time.time() + 60          # runner lent : la 1re compilation du cœur C peut être longue
+        s = c.get("/api/state").get_json()
+        while s.get("leds") is None and time.time() < deadline:
+            time.sleep(0.2)
+            s = c.get("/api/state").get_json()
+        assert s["source"] == "synthetic" and len(s["names"]) == 7 and s["leds"] is not None
+        d = c.get("/api/diagnostics").get_json()
+        assert d["components"]["arduino"]["connected"] and d["device_status"]["model_id"] == d["expected_model_id"]
+        assert c.post("/api/control", json={"threshold": 200}).get_json()["ok"]
+        b = c.get("/api/benchmark").get_json()
+        assert "benchmark" in b or b["figures"] == []
+    finally:
+        # le cœur C a un état global par processus : arrêter la boucle avant les tests suivants
+        st.stop.set()
+        th.join(timeout=10)
     assert c.post("/api/collect", json={"participant": "P01", "session": "s", "label": "AUTRE"}).status_code == 400
     assert c.get("/").status_code == 200
     st.stop.set()

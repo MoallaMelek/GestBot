@@ -222,6 +222,9 @@ def make_transport_factory(mode: str, cfg: dict | None = None, port: str | None 
     """mode : 'serial' (Arduino réel) ou 'virtual' (cœur C du firmware simulé sur PC)."""
     cfg = cfg or load_config()
     if mode == "serial":
+        if port is None:  # détection automatique si un seul Arduino probable est branché
+            from .ports import guess_arduino_port
+            port = guess_arduino_port()
         p = port or cfg["serial"]["port"]
         return lambda: SerialTransport(p, cfg["serial"]["baudrate"])
     if mode == "virtual":
