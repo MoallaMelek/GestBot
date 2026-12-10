@@ -14,3 +14,4 @@ data/raw/REAL/**/*.png
 .venv/
 models/personal/
 data/external/
+docs/guide_equipe/guide.html

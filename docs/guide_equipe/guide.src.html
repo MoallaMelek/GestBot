@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GestBot — guide de l'équipe</title>
+<style>
+@page { size: A4; margin: 0; }
+:root{
+  --paper:#FBF9F4; --ink:#14231F; --ink2:#4A5C56; --line:#DCD6CA;
+  --pcb:#132A24; --pcb2:#1D3D34; --silk:#EDF2E8; --copper:#C9844A;
+  --red:#E23D2D; --amber:#F2A20C; --green:#1DB46A; --off:#D9D4C9;
+  --mint:#E6F2EC; --sand:#F3EEE4;
+  --display:"Bahnschrift","Segoe UI",sans-serif; --body:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+body{font-family:var(--body);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:15mm 15mm 12mm;background:var(--paper);position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+h1{font-family:var(--display);font-weight:700;font-size:50pt;letter-spacing:-.02em;line-height:.95}
+h2{font-family:var(--display);font-weight:700;font-size:27pt;letter-spacing:-.015em;line-height:1.05}
+h3{font-family:var(--display);font-weight:600;font-size:13pt;letter-spacing:-.005em}
+p,li{font-size:10.5pt;line-height:1.42;color:var(--ink2)}
+b,strong{color:var(--ink);font-weight:650}
+.lead{font-size:14pt;line-height:1.35;color:var(--ink);max-width:150mm;margin-top:4mm}
+.folio{position:absolute;bottom:7mm;left:15mm;right:15mm;display:flex;justify-content:space-between;font-size:8pt;color:#8B958F;font-family:var(--display);letter-spacing:.04em}
+.tag{display:inline-block;white-space:nowrap;font-family:var(--display);font-size:7.5pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:1mm 2.2mm;border-radius:99px;vertical-align:middle}
+.t-sim{background:#E9E3F6;color:#4B3A85}.t-real{background:#DDF1E5;color:#17663F}.t-comp{background:#DCEAF6;color:#1F4E7A}.t-todo{background:#F7E4D2;color:#8A4B12}.t-syn{background:#EEE9DD;color:#6A5B37}
+svg text{font-family:var(--body)}
+.hand{width:100%;height:auto;display:block}
+
+/* ---------- page 1 ---------- */
+.flow{display:flex;align-items:center;justify-content:space-between;margin:6mm 0 6mm;padding:6mm 7mm;background:var(--pcb);border-radius:14px;color:var(--silk)}
+.flow .st{display:flex;flex-direction:column;align-items:center;gap:2mm;width:34mm}
+.flow .st svg{height:21mm;width:auto}
+.flow .st span{font-family:var(--display);font-size:11pt;font-weight:600}
+.flow .st small{font-size:8pt;color:#98ADA3;text-align:center;line-height:1.25}
+.arrow{flex:1;height:2px;background:linear-gradient(90deg,#3F6B5E,#7FB8A2);position:relative;margin:0 1mm 9mm}
+.arrow:after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid #7FB8A2;border-right:0}
+.gestures{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 4mm}
+.g{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2.5mm 5mm;display:grid;grid-template-columns:27mm 1fr;align-items:center;gap:3mm}
+.g .hw{width:27mm;height:27mm}
+.g h3{font-size:13pt;margin-bottom:.6mm}
+.g p{font-size:9.4pt;line-height:1.3;margin-bottom:2.2mm}
+.leds{display:flex;gap:1.6mm}
+.led{width:5.2mm;height:5.2mm;border-radius:50%;background:var(--off);box-shadow:inset 0 -1px 2px rgba(0,0,0,.18)}
+.led.r{background:var(--red);box-shadow:0 0 0 1.2mm rgba(226,61,45,.18)}
+.led.y{background:var(--amber);box-shadow:0 0 0 1.2mm rgba(242,162,12,.2)}
+.led.gr{background:var(--green);box-shadow:0 0 0 1.2mm rgba(29,180,106,.18)}
+.ledkey{display:flex;gap:5mm;margin:3.5mm 0 4mm;font-size:8.6pt;color:var(--ink2);align-items:center}
+.ledkey i{display:inline-block;width:3.4mm;height:3.4mm;border-radius:50%;margin-right:1.4mm;vertical-align:-.5mm}
+.unknown{margin-top:auto;display:grid;grid-template-columns:26mm 1fr 1fr;gap:6mm;align-items:center;background:var(--sand);border-radius:14px;padding:5mm 7mm}
+.unknown h3{font-size:14pt;margin-bottom:1.5mm}
+
+/* ---------- page 2 ---------- */
+.arch{margin-top:7mm;display:flex;flex-direction:column;gap:0}
+.node{display:grid;grid-template-columns:38mm 1fr 52mm;gap:6mm;align-items:center;padding:3.2mm 0}
+.node .ill{height:23mm;display:flex;align-items:center;justify-content:center}
+.node .ill svg{max-height:23mm;max-width:38mm}
+.node h3{font-size:14pt}
+.node .role{font-size:10.5pt;color:var(--ink);margin-top:.8mm}
+.io{font-size:8.6pt;line-height:1.35;color:var(--ink2)}
+.io div{display:flex;gap:2mm}.io div+div{margin-top:1.2mm}
+.io em{font-style:normal;font-family:var(--display);font-weight:600;color:#7A877F;width:15mm;flex:none;font-size:8pt;letter-spacing:.03em;text-transform:uppercase;padding-top:.3mm}
+.link{display:grid;grid-template-columns:38mm 1fr;gap:6mm;align-items:center;height:7mm}
+.link .v{justify-self:center;width:2px;height:100%;background:#9DB3A9;position:relative}
+.link .v:after{content:"";position:absolute;bottom:-1px;left:-4px;border:5px solid transparent;border-top:7px solid #9DB3A9;border-bottom:0}
+.link span{font-size:8.2pt;color:#7A877F;font-family:var(--display);letter-spacing:.02em}
+.node.brain{background:var(--pcb);border-radius:14px;padding:3.5mm 5mm;margin:0 -5mm;color:var(--silk)}
+.node.brain h3,.node.brain .role{color:var(--silk)}.node.brain .io{color:#B8C9C0}.node.brain .io em{color:#7FB8A2}
+.node.pi{position:relative}
+.optional{border:1.5px dashed #B9B0A0;border-radius:14px;padding:2mm 5mm;margin:0 -5mm}
+.configs{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.cfg{border-radius:12px;padding:4mm 5mm;background:#fff;border:1px solid var(--line)}
+.cfg h3{margin-bottom:1.5mm}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:1.4mm;margin:1.5mm 0 2mm}
+.chip{font-family:var(--display);font-size:8pt;font-weight:600;padding:.9mm 1.8mm;border-radius:6px;background:var(--sand);color:var(--ink)}
+.chip.ai{background:var(--pcb);color:var(--silk)}
+.chain i{font-style:normal;color:#9AA59F;font-size:9pt}
+
+/* ---------- page 3 ---------- */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm;margin-top:7mm}
+.step{text-align:center}
+.step .box{height:27mm;background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:2mm;position:relative}
+.step .box svg{max-height:22mm;max-width:24mm}
+.step .n{position:absolute;top:-2.6mm;left:50%;transform:translateX(-50%);width:5.4mm;height:5.4mm;border-radius:50%;background:var(--pcb);color:var(--silk);font:600 8pt/5.4mm var(--display)}
+.step p{font-size:8.4pt;line-height:1.28;margin-top:2mm;color:var(--ink)}
+.step.uno .box{background:var(--pcb);border-color:var(--pcb)}
+.where{display:grid;grid-template-columns:4fr 2fr;margin-top:2mm;font-family:var(--display);font-size:8.2pt;letter-spacing:.03em;color:#7A877F;text-align:center}
+.where div{border-top:1.5px solid #B9C7C0;padding-top:1.2mm;margin:0 1.2mm}
+.where div+div{border-color:var(--pcb);color:var(--pcb);font-weight:600}
+.p3grid{display:grid;grid-template-columns:84mm 1fr;gap:8mm;margin-top:8mm;align-items:start}
+.skelwrap{background:var(--pcb);border-radius:16px;padding:4mm;position:relative}
+.skel{width:100%;height:auto;display:block}
+.skel .bone{stroke:#3F7A66;stroke-width:3;stroke-linecap:round}
+.skel .joint{fill:#EDF2E8}.skel .tip{fill:#39F08A}.skel .wrist{fill:#FFB020}
+.skelcap{display:flex;gap:4mm;justify-content:center;font-size:8pt;color:#B8C9C0;margin-top:1mm}
+.skelcap i{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;margin-right:1.2mm;vertical-align:-.3mm}
+.defs{display:flex;flex-direction:column;gap:5mm}
+.def h3{font-size:12.5pt;margin-bottom:1mm}
+.def p{font-size:10pt}
+.nums{display:grid;grid-template-columns:repeat(14,1fr);gap:.8mm;margin-top:2mm}
+.nums span{font:600 6.8pt/4.6mm var(--display);text-align:center;background:var(--sand);border-radius:2px;color:var(--ink2)}
+.data2{margin-top:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm}
+.dcard{border-radius:12px;padding:4mm;background:#fff;border:1px solid var(--line)}
+.dcard h3{font-size:11.5pt;margin:1.5mm 0 1mm}
+.dcard p{font-size:8.8pt;line-height:1.32}
+.dcard .pm{font-size:8.4pt;margin-top:1.5mm;color:var(--ink)}
+
+/* ---------- page 4 ---------- */
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:7mm}
+.vs{border-radius:14px;padding:4.5mm 5mm 4mm}
+.vs.cloud{background:var(--sand)}
+.vs.edge{background:var(--pcb);color:var(--silk)}
+.vs.edge h3,.vs.edge b{color:var(--silk)}
+.vs.edge p{color:#B8C9C0}
+.vs svg{width:100%;height:auto;display:block;margin:2mm 0 2.5mm}
+.vs p{font-size:9.4pt}
+.words{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;margin-top:7mm}
+.word h3{font-size:12.5pt;margin-bottom:1mm;padding-bottom:1.5mm;border-bottom:2px solid var(--ink)}
+.word p{font-size:9.4pt;line-height:1.38}
+.shrink{display:grid;grid-template-columns:1.25fr 1fr;gap:6mm;align-items:center;margin-top:7mm}
+.shrink svg{width:100%;height:auto}
+.eyes p{font-size:9.6pt}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm;margin-top:auto}
+.card{border-radius:12px;background:#fff;border:1px solid var(--line);padding:3.5mm 4mm 3.5mm}
+.card .big{font-family:var(--display);font-weight:700;font-size:23pt;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.card .big small{font-size:11pt;font-weight:600;letter-spacing:0}
+.card .lbl{font-size:8.6pt;line-height:1.3;color:var(--ink2);margin:1.5mm 0 2mm;min-height:9mm}
+.card .bar{height:2.2mm;border-radius:2mm;background:var(--sand);overflow:hidden;margin-bottom:2.2mm}
+.card .bar i{display:block;height:100%;background:var(--pcb)}
+
+/* ---------- page 5 ---------- */
+.p5top{display:grid;grid-template-columns:64mm 1fr;gap:8mm;margin-top:7mm;align-items:center}
+.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:1.1mm;width:52mm}
+.waffle i{aspect-ratio:1;border-radius:50%;background:var(--green)}
+.waffle i.x{background:#E8B4AE}
+.chart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4.5mm 5mm}
+.chart h3{font-size:11.5pt;margin-bottom:.8mm}
+.chart .sub{font-size:8.4pt;color:var(--ink2);margin-bottom:2.5mm}
+.chart svg{width:100%;height:auto;display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:5mm}
+.checks{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm;margin-top:5mm}
+.chk{border-radius:12px;background:var(--mint);padding:3.5mm 3.5mm}
+.chk .big{font-family:var(--display);font-weight:700;font-size:19pt;line-height:1;color:var(--pcb)}
+.chk p{font-size:8.4pt;line-height:1.3;margin-top:1.2mm;color:var(--ink)}
+.fc{margin-top:auto;display:grid;grid-template-columns:1fr 70mm;gap:6mm;align-items:center;background:var(--sand);border-radius:14px;padding:4.5mm 6mm}
+.fc h3{font-size:13pt;margin-bottom:1.2mm}
+.fc p{font-size:9.2pt}
+.fc ul{list-style:none;margin-top:2mm}
+.fc li{font-size:9.2pt;padding-left:4mm;position:relative;margin-top:.8mm;color:var(--ink)}
+.fc li:before{content:"";position:absolute;left:0;top:2.1mm;width:1.8mm;height:1.8mm;border-radius:50%;background:var(--pcb)}
+
+/* ---------- page 6 ---------- */
+.p6top{display:grid;grid-template-columns:1fr 62mm;gap:6mm;margin-top:6mm}
+.wiring{background:#fff;border:1px solid var(--line);border-radius:14px;padding:3mm}
+.wiring svg{width:100%;height:auto;display:block}
+.parts{display:flex;flex-direction:column;gap:2.6mm}
+.part{display:grid;grid-template-columns:11mm 1fr;gap:2.5mm;align-items:center}
+.part svg{width:11mm;height:11mm}
+.part h3{font-size:10.5pt}
+.part p{font-size:8.5pt;line-height:1.28}
+.studio{display:grid;grid-template-columns:96mm 1fr;gap:6mm;margin-top:5mm;align-items:center}
+.studio img{width:100%;border-radius:10px;display:block;box-shadow:0 2mm 5mm rgba(20,35,31,.16)}
+.studio p{font-size:9.4pt}
+.qa{margin-top:5mm;display:grid;grid-template-columns:1fr 1fr;gap:2.6mm 6mm}
+.q{padding-top:2mm;border-top:1px solid var(--line)}
+.q h3{font-size:10pt;margin-bottom:.6mm}
+.q p{font-size:8.7pt;line-height:1.32}
+.todo{margin-top:auto;display:flex;align-items:center;gap:2.5mm;font-size:8.6pt;color:#8A4B12}
+</style>
+</head>
+<body>
+
+<!-- =================== PAGE 1 =================== -->
+<section class="page">
+  <h1>GestBot</h1>
+  <p class="lead">Tu fais un geste avec la main devant la caméra, et une toute petite carte électronique, l'<b>Arduino Uno</b>, allume les bonnes lumières. C'est elle qui décide quel geste tu as fait.</p>
+
+  <div class="flow">
+    <div class="st">{{svg:person}}<span>Une personne</span><small>fait un geste</small></div>
+    <div class="arrow"></div>
+    <div class="st">{{svg:webcam_dark}}<span>La caméra</span><small>filme la main</small></div>
+    <div class="arrow"></div>
+    <div class="st">{{svg:chip}}<span>L'IA</span><small>reconnaît le geste,<br>sur l'Arduino</small></div>
+    <div class="arrow"></div>
+    <div class="st">{{svg:leds3}}<span>Les LED</span><small>s'allument ou s'éteignent</small></div>
+  </div>
+
+  <h2 style="font-size:19pt;margin-bottom:3mm">Six gestes, six commandes</h2>
+  <div class="gestures">
+    <div class="g"><div class="hw">{{hand:MAIN_OUVERTE:4}}</div><div><h3>Main ouverte</h3><p>Paume vers la caméra, doigts écartés</p><div class="leds"><i class="led r"></i><i class="led y"></i><i class="led gr"></i></div></div></div>
+    <div class="g"><div class="hw">{{hand:POING_FERME:1}}</div><div><h3>Poing fermé</h3><p>Tous les doigts repliés</p><div class="leds"><i class="led"></i><i class="led"></i><i class="led"></i></div></div></div>
+    <div class="g"><div class="hw">{{hand:SIGNE_V:7}}</div><div><h3>Signe V</h3><p>Index et majeur levés</p><div class="leds"><i class="led"></i><i class="led y"></i><i class="led"></i></div></div></div>
+    <div class="g"><div class="hw">{{hand:GAUCHE:4}}</div><div><h3>Gauche</h3><p>Index pointé vers la gauche</p><div class="leds"><i class="led r"></i><i class="led"></i><i class="led"></i></div></div></div>
+    <div class="g"><div class="hw">{{hand:DROITE:4}}</div><div><h3>Droite</h3><p>Index pointé vers la droite</p><div class="leds"><i class="led"></i><i class="led"></i><i class="led gr"></i></div></div></div>
+    <div class="g"><div class="hw">{{hand:POUCE_LEVE:1}}</div><div><h3>Pouce levé</h3><p>Pouce vers le haut, poing fermé</p><div class="leds"><i class="led r"></i><i class="led"></i><i class="led gr"></i></div></div></div>
+  </div>
+  <div class="ledkey"><span><i style="background:var(--red)"></i>rouge · broche D9 · gauche</span><span><i style="background:var(--amber)"></i>jaune · D10 · centre</span><span><i style="background:var(--green)"></i>verte · D11 · droite</span><span><i style="background:var(--off)"></i>éteinte</span></div>
+
+  <div class="unknown">
+    <div>{{hand:AUTRE:7}}</div>
+    <div><h3>Geste inconnu ? Rien ne bouge.</h3><p>Si l'IA voit un autre geste (classe <b>AUTRE</b>) ou aucune main, les LED <b>gardent leur état</b>. C'est plus sûr qu'une mauvaise commande.</p></div>
+    <div><h3>Elle attend d'être sûre</h3><p>Une commande n'est appliquée que si l'IA est <b>assez certaine</b> et voit <b>le même geste 2 fois de suite</b>.</p></div>
+  </div>
+  <div class="folio"><span>GESTBOT · GUIDE DE L'ÉQUIPE</span><span>1 / 6</span></div>
+</section>
+
+<!-- =================== PAGE 2 =================== -->
+<section class="page">
+  <h2>Comment fonctionne tout le système ?</h2>
+  <p class="lead" style="font-size:12pt">Chaque appareil fait une seule chose et passe le résultat au suivant. <b>L'IA qui décide est dans l'Arduino.</b></p>
+
+  <div class="arch">
+    <div class="node">
+      <div class="ill">{{svg:webcam}}</div>
+      <div><h3>Webcam</h3><p class="role">Les yeux : elle filme la main.</p></div>
+      <div class="io"><div><em>reçoit</em>la lumière</div><div><em>envoie</em>des images (~15 par seconde)</div></div>
+    </div>
+    <div class="link"><div class="v"></div><span>câble USB</span></div>
+    <div class="node">
+      <div class="ill">{{svg:laptop}}</div>
+      <div><h3>Ordinateur</h3><p class="role">Le poste de pilotage : il lance tout et affiche le Studio.</p></div>
+      <div class="io"><div><em>reçoit</em>les images</div><div><em>envoie</em>les images au Pi (config. complète)</div></div>
+    </div>
+    <div class="link"><div class="v"></div><span>réseau Wi-Fi / Ethernet</span></div>
+    <div class="node optional">
+      <div class="ill">{{svg:pi}}</div>
+      <div><h3>Raspberry Pi 4</h3><p class="role">Le traducteur : il trouve la main et la transforme en 42 nombres (MediaPipe).</p></div>
+      <div class="io"><div><em>reçoit</em>une image</div><div><em>envoie</em>42 petits nombres (42 octets)</div></div>
+    </div>
+    <div class="link"><div class="v"></div><span>câble USB · liaison série 115 200 bauds</span></div>
+    <div class="node brain">
+      <div class="ill">{{svg:uno}}</div>
+      <div><h3>Arduino Uno — ici vit l'IA</h3><p class="role">Le cerveau : notre modèle calcule quel geste c'est et décide.</p></div>
+      <div class="io"><div><em>reçoit</em>les 42 nombres</div><div><em>envoie</em>du courant aux LED</div></div>
+    </div>
+    <div class="link"><div class="v"></div><span>fils + résistances</span></div>
+    <div class="node">
+      <div class="ill">{{svg:leds_board}}</div>
+      <div><h3>3 LED</h3><p class="role">Le résultat visible : la commande exécutée.</p></div>
+      <div class="io"><div><em>reçoit</em>du courant sur D9, D10, D11</div><div><em>montre</em>la commande</div></div>
+    </div>
+  </div>
+
+  <div class="configs">
+    <div class="cfg">
+      <h3>Configuration complète (B)</h3>
+      <div class="chain"><span class="chip">Webcam</span><i>→</i><span class="chip">PC</span><i>→</i><span class="chip">Raspberry Pi</span><i>→</i><span class="chip ai">Arduino · IA</span><i>→</i><span class="chip">LED</span></div>
+      <p style="font-size:9pt">Le Pi fait le travail de vision : le système complet est celui prévu pour un robot.</p>
+    </div>
+    <div class="cfg" style="background:var(--mint);border-color:var(--mint)">
+      <h3>Configuration simplifiée (A)</h3>
+      <div class="chain"><span class="chip">Webcam</span><i>→</i><span class="chip">PC</span><i>→</i><span class="chip ai">Arduino · IA</span><i>→</i><span class="chip">LED</span></div>
+      <p style="font-size:9pt">Le PC fait aussi le travail du Pi (le cadre pointillé). <b>L'IA reste sur l'Arduino</b> dans les deux cas.</p>
+    </div>
+  </div>
+  <div class="folio"><span>GESTBOT · GUIDE DE L'ÉQUIPE</span><span>2 / 6</span></div>
+</section>
+
+<!-- =================== PAGE 3 =================== -->
+<section class="page">
+  <h2>Comment l'IA reconnaît-elle la main ?</h2>
+  <p class="lead" style="font-size:12pt">De l'image au geste, en six étapes. Tout se passe en une fraction de seconde.</p>
+
+  <div class="steps">
+    <div class="step"><div class="box"><span class="n">1</span>{{hand:MAIN_OUVERTE:1}}</div><p>Une vraie main devant la caméra</p></div>
+    <div class="step"><div class="box"><span class="n">2</span>{{skel:small}}</div><p>MediaPipe place 21 points sur la main</p></div>
+    <div class="step"><div class="box"><span class="n">3</span>{{svg:numbers}}</div><p>Les points deviennent 42 nombres</p></div>
+    <div class="step"><div class="box"><span class="n">4</span>{{svg:cable}}</div><p>Envoyés à l'Arduino par le câble USB</p></div>
+    <div class="step uno"><div class="box"><span class="n">5</span>{{svg:net_dark}}</div><p>Le modèle reconnaît le geste</p></div>
+    <div class="step uno"><div class="box"><span class="n">6</span>{{svg:leds3}}</div><p>La commande s'exécute</p></div>
+  </div>
+  <div class="where" style="grid-template-columns:4fr 2fr"><div>sur l'ordinateur ou le Raspberry Pi</div><div>sur l'Arduino Uno</div></div>
+
+  <div class="p3grid">
+    <div>
+      <div class="skelwrap">{{skel:big}}
+        <div class="skelcap"><span><i style="background:#FFB020"></i>poignet</span><span><i style="background:#EDF2E8"></i>articulations</span><span><i style="background:#39F08A"></i>bouts des doigts</span></div>
+      </div>
+    </div>
+    <div class="defs">
+      <div class="def"><h3>MediaPipe, c'est quoi ?</h3><p>Un outil gratuit de Google. Il regarde l'image et place <b>21 points</b> sur la main : le poignet et 4 points par doigt.</p></div>
+      <div class="def"><h3>Pourquoi 42 nombres ?</h3><p>Chaque point a une position <b>x</b> (gauche-droite) et <b>y</b> (haut-bas) : 21 × 2 = 42. On les mesure par rapport au poignet, donc la position de la main dans l'image ne compte pas.</p>
+        <div class="nums">{{nums}}</div></div>
+      <div class="def"><h3>Un modèle d'IA, c'est quoi ?</h3><p>Une recette de calcul avec <b>407 nombres réglables</b>. Elle reçoit les 42 nombres et répond : « c'est un Signe V ».</p></div>
+      <div class="def"><h3>Comment apprend-il ?</h3><p>On lui montre des milliers de mains <b>avec la bonne réponse</b>. À chaque erreur, il ajuste un peu ses 407 nombres. Il s'arrête quand il se trompe le moins possible.</p></div>
+    </div>
+  </div>
+
+  <div class="data2">
+    <div class="dcard"><span class="tag t-syn">synthétique</span><h3>Mains générées par ordinateur</h3><p>Un programme dessine des mains en 3D de toutes les tailles, sous tous les angles.</p><p class="pm"><b>+</b> illimitées, les 7 gestes<br><b>−</b> trop « propres »</p></div>
+    <div class="dcard"><span class="tag t-real">réel public</span><h3>HaGRID : vraies photos</h3><p>Une base publique de photos de vraies personnes. On en teste <b>929 personnes</b>.</p><p class="pm"><b>+</b> vraies mains, vrais fonds<br><b>−</b> seulement 5 de nos 7 gestes</p></div>
+    <div class="dcard"><span class="tag t-todo">à faire</span><h3>Nos propres participants</h3><p>Le protocole et les outils de collecte sont prêts dans le Studio.</p><p class="pm"><b>+</b> nos gestes, notre webcam<br><b>−</b> pas encore collecté</p></div>
+  </div>
+  <div class="folio"><span>GESTBOT · GUIDE DE L'ÉQUIPE</span><span>3 / 6</span></div>
+</section>
+
+<!-- =================== PAGE 4 =================== -->
+<section class="page">
+  <h2>Pourquoi c'est de l'Edge AI ?</h2>
+  <p class="lead" style="font-size:12pt">L'IA ne tourne pas sur un serveur au loin : elle tourne <b>dans l'appareil</b>, au bout de la chaîne, là où l'action a lieu.</p>
+
+  <div class="versus">
+    <div class="vs cloud"><h3>IA classique, à distance</h3>{{svg:cloud_flow}}<p>Les données partent sur Internet. Un gros serveur décide, puis renvoie la réponse. Il faut une connexion, il y a de l'attente, et les données quittent la salle.</p></div>
+    <div class="vs edge"><h3>GestBot : l'IA est sur la carte</h3>{{svg:edge_flow}}<p>L'Arduino reçoit 42 nombres et <b>décide lui-même</b>, sans Internet. La décision prend <b>2 millisecondes</b>.</p></div>
+  </div>
+
+  <div class="words">
+    <div class="word"><h3>Edge AI</h3><p>« IA en bordure » : l'IA fonctionne <b>sur l'objet lui-même</b> (robot, capteur, carte) et non dans le cloud.</p></div>
+    <div class="word"><h3>TinyML</h3><p>« Petit apprentissage automatique » : de l'IA assez petite pour tenir dans un <b>microcontrôleur</b>, une puce de quelques euros.</p></div>
+    <div class="word"><h3>Quantification int8</h3><p>On arrondit chaque nombre du modèle pour qu'il tienne sur <b>1 octet au lieu de 4</b>. C'est comme écrire 3 au lieu de 3,14159.</p></div>
+  </div>
+
+  <div class="shrink">
+    {{svg:shrink}}
+    <div class="eyes">
+      <h3 style="margin-bottom:1.5mm">Les yeux et le cerveau</h3>
+      <p><b>MediaPipe = les yeux.</b> Il est gros et trouve la main dans l'image. Il tourne sur l'ordinateur ou le Pi.</p>
+      <p style="margin-top:2mm"><b>Notre modèle = le cerveau.</b> Il est minuscule (407 nombres) et décide quel geste c'est. Il tourne <b>sur l'Arduino</b>.</p>
+      <p style="margin-top:2mm">L'Uno n'a que <b>2 Ko de mémoire vive</b>, des millions de fois moins qu’un ordinateur portable. Un modèle d'IA classique n'y entre pas.</p>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="big">7 432 <small>octets</small></div><div class="lbl">de programme dans l'Uno, sur 32 Ko disponibles</div><div class="bar"><i style="width:23%"></i></div><span class="tag t-comp">compilation réelle</span></div>
+    <div class="card"><div class="big">319 <small>octets</small></div><div class="lbl">de mémoire vive fixe, sur 2 048 (15 %)</div><div class="bar"><i style="width:15%"></i></div><span class="tag t-comp">compilation réelle</span></div>
+    <div class="card"><div class="big">2,08 <small>ms</small></div><div class="lbl">pour décider un geste, sur une limite de 20 ms</div><div class="bar"><i style="width:10.4%"></i></div><span class="tag t-sim">simulation</span></div>
+    <div class="card"><div class="big">0 <small>écart</small></div><div class="lbl">entre le calcul sur PC et sur l'Arduino simulé (200 tests)</div><div class="bar"><i style="width:100%;background:var(--green)"></i></div><span class="tag t-sim">simulation</span></div>
+  </div>
+  <p style="font-size:8.4pt;margin-top:2.5mm">Sur la vraie carte, ces mesures restent <b>à faire</b> (montage pas encore réalisé). La compilation, elle, a vraiment été faite avec l'outil officiel Arduino.</p>
+  <div class="folio"><span>GESTBOT · GUIDE DE L'ÉQUIPE</span><span>4 / 6</span></div>
+</section>
+
+<!-- =================== PAGE 5 =================== -->
+<section class="page">
+  <h2>Comment sait-on que ça marche ?</h2>
+
+  <div class="p5top">
+    <div>
+      <div class="waffle">{{waffle}}</div>
+    </div>
+    <div>
+      <h3 style="font-size:15pt;margin-bottom:1.5mm">L'exactitude, c'est simple</h3>
+      <p style="font-size:10.5pt">Sur <b>100 gestes</b> jamais vus, combien sont bien reconnus ? Sur des mains synthétiques de 20 nouvelles personnes, notre modèle en reconnaît <b>94</b> (94,2 %).</p>
+      <p style="font-size:9.4pt;margin-top:2mm">Mais une IA testée sur ses propres mains de synthèse est toujours un peu trop optimiste. On l'a donc testée aussi sur de <b>vraies personnes</b>.</p>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="chart"><h3>Synthétique contre réel</h3><p class="sub">Exactitude, en %. Réel = 929 personnes HaGRID, <b>5 gestes sur 7</b> (pas de Gauche ni de Droite).</p>{{svg:chart_acc}}</div>
+    <div class="chart"><h3>Gestes inconnus pris pour une commande</h3><p class="sub">Sur de vraies photos HaGRID, en %. Plus c'est bas, mieux c'est.</p>{{svg:chart_autre}}</div>
+  </div>
+
+  <div class="row2">
+    <div class="chart"><h3>Trois tailles de modèle comparées</h3><p class="sub">Nombre de nombres réglables. Règle : on prend le plus simple qui fait presque aussi bien.</p>{{svg:chart_models}}</div>
+    <div class="chart"><h3>Ce qu'il faut retenir</h3>
+      <p style="font-size:9.2pt;margin-top:1.5mm">Le modèle installé fait <b>83 %</b> sur de vraies personnes. Une version entraînée en plus avec HaGRID atteint <b>98 %</b>, mais elle <b>n'est pas encore installée</b> : licence à vérifier, Gauche et Droite non testées en réel.</p>
+      <p style="font-size:9.2pt;margin-top:2mm">Ces chiffres sur 5 gestes ne valent pas une validation des 7 : il faudra nos propres participants.</p>
+    </div>
+  </div>
+
+  <div class="checks">
+    <div class="chk"><div class="big">91</div><p>tests automatiques qui passent à chaque modification</p></div>
+    <div class="chk"><div class="big">4 / 4</div><p>vérifications en ligne (GitHub) au vert, dont la compilation Arduino</p></div>
+    <div class="chk"><div class="big">4</div><p>niveaux de simulation de l'Arduino, du plus simple au vrai programme de la puce</p></div>
+    <div class="chk"><div class="big">14</div><p>cas difficiles testés : geste inconnu, câble débranché, redémarrage…</p></div>
+  </div>
+
+  <div class="fc">
+    <div>
+      <h3>Le problème des fausses commandes</h3>
+      <p>Entre deux gestes, la main passe par des positions bizarres. L'IA peut y « voir » un geste et allumer une LED par erreur.</p>
+      <ul>
+        <li>seuil de certitude + 2 confirmations d'affilée</li>
+        <li>un seuil plus strict, choisi sur des essais séparés du test</li>
+        <li>la vraie solution : des exemples réels de gestes « inconnus »</li>
+      </ul>
+    </div>
+    <div>{{svg:chart_fc}}</div>
+  </div>
+  <div class="folio"><span>GESTBOT · GUIDE DE L'ÉQUIPE</span><span>5 / 6</span></div>
+</section>
+
+<!-- =================== PAGE 6 =================== -->
+<section class="page">
+  <h2>Le matériel, la démo, les questions</h2>
+
+  <div class="p6top">
+    <div class="wiring">{{svg:wiring}}</div>
+    <div class="parts">
+      <div class="part">{{svg:i_uno}}<div><h3>Arduino Uno</h3><p>La carte qui contient l'IA et commande les LED.</p></div></div>
+      <div class="part">{{svg:i_bb}}<div><h3>Breadboard</h3><p>Plaque d'essai : on branche sans souder.</p></div></div>
+      <div class="part">{{svg:i_led}}<div><h3>3 LED</h3><p>Rouge, jaune, verte. La patte longue (+) côté broche.</p></div></div>
+      <div class="part">{{svg:i_res}}<div><h3>3 résistances 220 Ω</h3><p>Elles limitent le courant (~13 mA) pour protéger LED et carte.</p></div></div>
+      <div class="part">{{svg:i_wire}}<div><h3>Fils</h3><p>D9, D10, D11 vers les LED ; GND ferme le circuit.</p></div></div>
+    </div>
+  </div>
+
+  <div class="studio">
+    <img src="../images/studio_live.png" alt="Capture du GestBot Studio">
+    <div><h3 style="margin-bottom:1.5mm">GestBot Studio</h3><p>L'application de démonstration. À gauche, la caméra et le geste reconnu. À droite, la carte Arduino et ses LED, avec la <b>certitude</b> du modèle et les <b>2 confirmations</b>.</p><p style="margin-top:1.5mm">Lancement : <b>gestbot studio --source webcam</b>, puis ouvrir <b>127.0.0.1:8050</b>.</p></div>
+  </div>
+
+  <div class="qa">
+    <div class="q"><h3>Quel problème résout-on ?</h3><p>Commander une machine sans la toucher, avec du matériel bon marché, et une IA qui décide sur place.</p></div>
+    <div class="q"><h3>Comment la caméra reconnaît la main ?</h3><p>MediaPipe place 21 points sur la main ; on en tire 42 nombres.</p></div>
+    <div class="q"><h3>Où fonctionne notre modèle ?</h3><p>Sur l'Arduino Uno. Le PC et le Pi préparent seulement les nombres.</p></div>
+    <div class="q"><h3>Pourquoi un Raspberry Pi ?</h3><p>Pour faire tourner MediaPipe près du robot. L'Uno est trop petit pour la vision.</p></div>
+    <div class="q"><h3>Pourquoi la quantification int8 ?</h3><p>Chaque nombre passe de 4 octets à 1 : le modèle tient dans l'Uno et calcule vite, sans virgule.</p></div>
+    <div class="q"><h3>Et si le geste est inconnu ?</h3><p>Classe AUTRE ou certitude trop faible : les LED ne changent pas.</p></div>
+    <div class="q"><h3>Pourquoi c'est de l'Edge AI ?</h3><p>La décision est prise sur l'appareil, sans serveur ni Internet, en environ 2 ms.</p></div>
+    <div class="q"><h3>Quelle est notre limite ?</h3><p>Pas encore de données de nos participants, et trop de fausses commandes en flux continu.</p></div>
+  </div>
+
+  <div class="todo">{{svg:i_todo}}<span>Le montage sur la vraie carte reste à effectuer : tout ce qui est montré ici fonctionne en simulation.</span></div>
+  <div class="folio"><span>GESTBOT · GUIDE DE L'ÉQUIPE</span><span>6 / 6</span></div>
+</section>
+</body>
+</html>
