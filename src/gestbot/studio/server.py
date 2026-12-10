@@ -64,6 +64,24 @@ class SyntheticSource:
         return True, img, lm
 
 
+class _NoCamera:
+    """Source vide quand aucune webcam n'est branchée (le Studio reste utilisable)."""
+    ok, label = False, "aucune caméra"
+
+    def __init__(self, error: str) -> None:
+        self.error = error
+
+    def read(self):
+        time.sleep(0.2)
+        return False, None
+
+    def status(self) -> dict:
+        return {"ok": False, "error": self.error, "name": None, "index": None, "key": None}
+
+    def release(self) -> None:
+        pass
+
+
 class Studio:
     def __init__(self, source: str = "synthetic", device: str = "virtual", port: str | None = None) -> None:
         self.cfg = load_config()
@@ -119,19 +137,54 @@ class Studio:
                                       else None, telemetry=self.telemetry)
         self.tracker = None
         if self.source_kind == "webcam":
-            import cv2
-
             from ..vision.hand_tracker import HandTracker
             self.tracker = HandTracker(self.cfg)
-            c = self.cfg["camera"]
-            self.cap = cv2.VideoCapture(int(c["index"]))
-            self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, c["width"])
-            self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, c["height"])
-            if not self.cap.isOpened():
-                raise RuntimeError("webcam introuvable")
+            self.cap = self._open_camera()
         else:
             self.cap = SyntheticSource()
         self._event("info", f"source={self.source_kind} arduino={self.device_kind}")
+
+    # ------------------------------------------------------------------ caméras
+    def _open_camera(self, key: str | None = None):
+        """Ouvre la caméra demandée, sinon celle mémorisée, sinon une webcam externe branchée."""
+        from ..vision import cameras as camlib
+        c = self.cfg["camera"]
+        self.cameras = camlib.list_cameras()
+        saved = {"key": key} if key else camlib.load_settings().get("camera")
+        cam = camlib.choose_camera(self.cameras, saved, int(c["index"]))
+        if cam is None:
+            self.camera_error = "Aucune webcam détectée : branche une caméra USB."
+            self._event("error", self.camera_error)
+            return _NoCamera(self.camera_error)
+        src = camlib.CameraSource(cam, int(c["width"]), int(c["height"]))
+        self.camera_error = src.error
+        self._event("info" if src.ok else "error", f"caméra : {cam.name} (index {cam.index})" if src.ok
+                    else src.error)
+        return src
+
+    def camera_info(self) -> dict:
+        if not getattr(self, "cameras", None):
+            from ..vision.cameras import list_cameras
+            self.cameras = list_cameras()
+        cur = self.cap.status() if hasattr(self.cap, "status") else None
+        return {"cameras": [c.as_dict() for c in getattr(self, "cameras", [])], "current": cur,
+                "source": self.source_kind}
+
+    def set_camera(self, key: str) -> dict:
+        """Change de webcam sans redémarrer : l'ancienne est libérée avant d'ouvrir la nouvelle."""
+        from ..vision import cameras as camlib
+        with self.lock:
+            if hasattr(self.cap, "release"):
+                self.cap.release()
+            self.source_kind = "webcam"
+            if self.tracker is None:
+                from ..vision.hand_tracker import HandTracker
+                self.tracker = HandTracker(self.cfg)
+            self.cap = self._open_camera(key)
+            if getattr(self.cap, "ok", False):
+                camlib.save_settings({"camera": {"key": self.cap.cam.key, "name": self.cap.cam.name}})
+            self.jpeg = b""
+        return self.camera_info()
 
     def _event(self, level: str, text: str) -> None:
         self.events.appendleft({"t": time.strftime("%H:%M:%S"), "level": level, "text": text})
@@ -186,6 +239,9 @@ class Studio:
                     time.sleep(0.5)
                     continue
                 if not ok:
+                    cam_err = getattr(self.cap, "error", None)
+                    if cam_err:
+                        self.state = dict(self.state) | {"camera": self.cap.status(), "hand": False}
                     continue
                 t0 = time.perf_counter()
                 handed = None
@@ -240,6 +296,7 @@ class Studio:
                 "rtt_ms": r.link_rtt_ms, "vision_ms": r.vision_ms, "fps": self.fps,
                 "truth": getattr(self.cap, "truth", None), "lm": lm_disp, "streak": r.streak,
                 "flags": r.flags, "explain": self.explain(r), "applied_count": self.applied_count,
+                "camera": self.cap.status() if hasattr(self.cap, "status") else None,
             }
             if r.device_class is not None or not r.hand:
                 self.history.appendleft({"t": time.strftime("%H:%M:%S"), "cls": name or "—", "conf": r.device_conf,
@@ -402,6 +459,20 @@ def create_app(studio: Studio):
         except Exception as e:  # noqa: BLE001
             studio._event("error", str(e))
             return jsonify({"ok": False, "error": str(e)}), 400
+
+    @app.get("/api/cameras")
+    def cameras_list():
+        if request.args.get("refresh"):
+            from ..vision.cameras import list_cameras
+            studio.cameras = list_cameras()
+        return jsonify(studio.camera_info())
+
+    @app.post("/api/camera")
+    def camera_select():
+        d = request.get_json(force=True)
+        info = studio.set_camera(str(d.get("key", "")))
+        cur = info["current"] or {}
+        return jsonify({"ok": bool(cur.get("ok")), **info}), (200 if cur.get("ok") else 409)
 
     @app.get("/api/diagnostics")
     def diagnostics():

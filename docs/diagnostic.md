@@ -20,3 +20,13 @@ Outils :
 - **Journaux** : `logs/*.jsonl` ; résumé : `gestbot monitor logs/<fichier>.jsonl`
   (images/s, classes, commandes appliquées par 10 min, latences p50/p95, inférence max).
 - **Moniteur série** (sans Pi) : `!v1`, `!s` état, `!d` démonstration complète.
+
+## Webcam introuvable, noire ou mauvaise caméra
+
+1. Studio → *Détails techniques et réglages* → *Réglages* : choisir la webcam dans la liste (noms
+   Windows réels), *Actualiser* après un branchement.
+2. Message « déjà utilisée par une autre application » : fermer Teams, Zoom, l'application Caméra
+   Windows ou un autre Studio, puis la reconnexion se fait seule (toutes les 2 s).
+3. Contrôle hors Studio : `python -c "from gestbot.vision.cameras import list_cameras, probe; [print(probe(c)) for c in list_cameras()]"`
+   — `ok: True`, `fps` ≥ 15, `landscape: True` et `live: True` attendus.
+4. Pour oublier le choix mémorisé : supprimer `data/local/studio_settings.json`.

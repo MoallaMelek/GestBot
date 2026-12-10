@@ -54,6 +54,8 @@ section{display:none}section.on{display:block}
 .view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.75) contrast(1.05) brightness(.8)}
 .view.synthetic img{opacity:.0}
 .view canvas{position:absolute;inset:0;width:100%;height:100%}
+.cam-err{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:14px 18px;border-radius:14px;background:rgba(10,23,20,.94);border:1px solid var(--red);color:var(--silk);font-size:15px;line-height:1.4;text-align:center;display:none;z-index:5}
+.view.cam-down .cam-err{display:block}
 .view::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,transparent 45%,rgba(6,16,13,.92) 100%)}
 .readout{position:absolute;left:28px;right:28px;bottom:24px;z-index:2;display:flex;align-items:flex-end;gap:20px}
@@ -203,6 +205,7 @@ pre{white-space:pre-wrap;font-size:12px;color:var(--silk-dim)}
   <div class="stage">
     <div class="view" id="view">
       <img src="/video" alt="Image de la caméra">
+      <div class="cam-err" id="cam-err" role="status"></div>
       <canvas id="skel"></canvas>
       <div class="tag-synth">Main de démonstration générée par ordinateur</div>
       <div class="shock" id="shock"></div>
@@ -264,6 +267,7 @@ pre{white-space:pre-wrap;font-size:12px;color:var(--silk-dim)}
         <div id="scores"></div></div>
       <div class="panel"><h4>Historique</h4><div class="log" id="hist"></div></div>
       <div class="panel"><h4>Réglages</h4>
+        <div class="ctl"><select id="sel-cam" aria-label="Webcam"></select><button class="btn" id="cam-refresh" title="Rechercher à nouveau les webcams branchées">Actualiser</button></div>
         <div class="ctl"><select id="sel-source" aria-label="Source"><option value="webcam">Caméra</option><option value="synthetic">Main de démonstration</option></select>
           <select id="sel-device" aria-label="Arduino"><option value="virtual">Arduino virtuel</option><option value="serial">Arduino branché en USB</option></select></div>
         <div class="ctl"><input id="port" placeholder="Port (COM3)" size="10"><button class="btn" id="apply">Appliquer</button></div>
@@ -343,6 +347,14 @@ $$('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;
   $$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   $$('section').forEach(s=>s.classList.toggle('on',s.id===tab));
   if(tab==='bench')loadBench(); if(tab==='diag')loadDiag();});
+let camKey=null;
+async function loadCams(refresh){
+  try{const d=await (await fetch('/api/cameras'+(refresh?'?refresh=1':''))).json();const sel=$('#sel-cam');
+    const cur=(d.current||{}).key;
+    sel.innerHTML=d.cameras.length?d.cameras.map(c=>`<option value="${encodeURIComponent(c.key)}">${c.name.replace(/[<&>"]/g,'')}</option>`).join(''):'<option value="">Aucune webcam détectée</option>';
+    sel.querySelectorAll('option').forEach(o=>{o.dataset.key=decodeURIComponent(o.value)});
+    if(cur){const o=[...sel.options].find(o=>o.dataset.key===cur);if(o)sel.value=o.value}
+  }catch(e){}}
 const post=(u,d)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(r=>r.json());
 
 /* ---------- la carte : broches + LED */
@@ -390,8 +402,11 @@ function pill(t,c){return `<span class="pill ${c}">${t}</span>`}
 function render(){
   if(!$('#deck').children.length&&S.led_patterns)renderDeck();
   const be=S.backend==='c'?'Arduino virtuel (code C du firmware)':S.backend==='python'?'Arduino virtuel (copie Python exacte)':S.device==='serial'?'Arduino en USB':'Arduino : pas de réponse';
-  $('#pills').innerHTML=pill(S.source==='webcam'?'Caméra':'Main de démonstration',S.source==='webcam'?'ok':'warn')+pill(be,S.backend?'ok':(S.device==='serial'&&S.leds!=null?'ok':'bad'))+pill(S.model_kind==='personal'?'Modèle : le mien':'Modèle : officiel',S.model_kind==='personal'?'ok':'');
+  const cam=S.camera||{};const camDown=S.source==='webcam'&&cam.ok===false;
+  $('#pills').innerHTML=pill(S.source==='webcam'?(cam.name||'Caméra'):'Main de démonstration',S.source==='webcam'?(camDown?'bad':'ok'):'warn')+pill(be,S.backend?'ok':(S.device==='serial'&&S.leds!=null?'ok':'bad'))+pill(S.model_kind==='personal'?'Modèle : le mien':'Modèle : officiel',S.model_kind==='personal'?'ok':'');
   $('#sel-source').value=S.source;$('#sel-device').value=S.device;
+  $('#view').classList.toggle('cam-down',camDown);if(camDown)$('#cam-err').textContent=cam.error||'Webcam indisponible.';
+  if(cam.key&&cam.key!==camKey&&document.activeElement!==$('#sel-cam')){camKey=cam.key;loadCams()}
   ['view','view2'].forEach(v=>$('#'+v).classList.toggle('synthetic',S.source!=='webcam'));
   /* lampes + ambiance */
   const leds=S.leds??0;
@@ -435,6 +450,10 @@ tick();
 /* ---------- réglages */
 $$('.seg [data-d]').forEach(b=>b.onclick=()=>{display=b.dataset.d;$$('.seg [data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));post('/api/control',{display})});
 $('#apply').onclick=()=>post('/api/control',{source:$('#sel-source').value,device:$('#sel-device').value,port:$('#port').value||undefined});
+$('#sel-cam').onchange=async e=>{const o=e.target.selectedOptions[0];if(!o||!o.dataset.key)return;e.target.disabled=true;
+  try{await post('/api/camera',{key:o.dataset.key})}finally{e.target.disabled=false;camKey=null;loadCams()}};
+$('#cam-refresh').onclick=()=>loadCams(true);
+loadCams();
 $('#thr').onchange=e=>post('/api/control',{threshold:+e.target.value});
 $('#reset').onclick=()=>post('/api/control',{reset:true});
 setInterval(async()=>{if(tab==='live'&&$('details.more').open){const d=await (await fetch('/api/diagnostics')).json();

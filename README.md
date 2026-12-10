@@ -75,6 +75,23 @@ et une phrase qui dit pourquoi les lampes changent… ou pas.
 > Les captures utilisent la **main de démonstration générée par ordinateur** (source synthétique) ;
 > les chiffres affichés valident la chaîne logicielle, pas une performance sur de vraies mains.
 
+### Choisir la webcam
+
+Le Studio liste les webcams branchées avec **leur vrai nom Windows** (menu *Détails techniques et
+réglages → Réglages*, bouton *Actualiser* pour rechercher à nouveau). Au démarrage, il reprend la
+caméra choisie la dernière fois ; à défaut, il prend une **webcam externe** branchée plutôt que la
+caméra intégrée, puis l'index de `configs/gestbot.yaml`.
+
+- Changer de caméra ne redémarre rien : l'ancienne est libérée, la nouvelle ouverte, le choix est
+  mémorisé dans `data/local/studio_settings.json` (fichier local, non versionné).
+- Une caméra est reconnue par son identifiant USB, pas par son index : débranchée puis rebranchée
+  (même sur un autre port), elle est rouverte automatiquement. Pendant la coupure, l'image affiche
+  un message clair (« introuvable », « débranchée ? », « déjà utilisée par une autre application ? »).
+- Sous Windows, les noms viennent de DirectShow et la caméra est ouverte avec `cv2.CAP_DSHOW` : l'index
+  affiché est donc exactement celui d'OpenCV. Vérifier une caméra en ligne de commande :
+  `python -c "from gestbot.vision.cameras import list_cameras, probe; [print(probe(c)) for c in list_cameras()]"`
+  (résolution, images par seconde, luminosité, image vivante).
+
 ## Commandes principales
 
 | Étape | Commande |
