@@ -1,0 +1,121 @@
+{
+  "nature": "SIMULATION simavr (ATmega328P 16 MHz, firmware avr-gcc complet) — pas une mesure sur carte",
+  "inputs": [
+    {
+      "t_ms": 200,
+      "frame": "GAUCHE"
+    },
+    {
+      "t_ms": 350,
+      "frame": "GAUCHE"
+    },
+    {
+      "t_ms": 500,
+      "frame": "AUTRE"
+    },
+    {
+      "t_ms": 650,
+      "frame": "AUTRE"
+    },
+    {
+      "t_ms": 800,
+      "frame": "pas de main"
+    },
+    {
+      "t_ms": 950,
+      "frame": "DROITE"
+    },
+    {
+      "t_ms": 1100,
+      "frame": "DROITE"
+    },
+    {
+      "t_ms": 1250,
+      "frame": "MAIN_OUVERTE"
+    },
+    {
+      "t_ms": 1400,
+      "frame": "MAIN_OUVERTE"
+    },
+    {
+      "t_ms": 1550,
+      "frame": "GAUCHE"
+    },
+    {
+      "t_ms": 1700,
+      "frame": "DROITE"
+    },
+    {
+      "t_ms": 1850,
+      "frame": "GAUCHE"
+    },
+    {
+      "t_ms": 2000,
+      "frame": "DROITE"
+    },
+    {
+      "t_ms": 2150,
+      "frame": "SIGNE_V"
+    },
+    {
+      "t_ms": 2300,
+      "frame": "SIGNE_V"
+    },
+    {
+      "t_ms": 2450,
+      "frame": "POUCE_LEVE"
+    },
+    {
+      "t_ms": 2600,
+      "frame": "POUCE_LEVE"
+    },
+    {
+      "t_ms": 2750,
+      "frame": "POING_FERME"
+    },
+    {
+      "t_ms": 2900,
+      "frame": "POING_FERME"
+    }
+  ],
+  "led_changes": [
+    [
+      1.2325,
+      0
+    ],
+    [
+      356.925625,
+      1
+    ],
+    [
+      1106.9393125,
+      4
+    ],
+    [
+      1406.898375,
+      7
+    ],
+    [
+      2306.91575,
+      2
+    ],
+    [
+      2606.91925,
+      5
+    ],
+    [
+      2906.9216875,
+      0
+    ]
+  ],
+  "stats": {
+    "cycles": 51267200,
+    "sim_ms": 3204.2,
+    "tx_bytes": 426,
+    "inputs_sent": 870,
+    "inputs_total": 870,
+    "stack_lowest_addr": 2196,
+    "stack_max_bytes": 108,
+    "state": 2
+  }
+}

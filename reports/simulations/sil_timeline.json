@@ -1,0 +1,15 @@
+{
+  "nature": "SIMULATION SIL (cœur C du firmware), données SYNTHETIC",
+  "seed": 201,
+  "duration_s": 120,
+  "false_actions": 2,
+  "reached_commands": 15,
+  "expected_commands": 15,
+  "commands_applied": 28,
+  "latency_ms_from_segment_start": {
+    "p50": 117.48673920332209,
+    "p95": 127.3701447696709,
+    "note": "temps simulé : 2 images de confirmation à fps donné + aller-retour série simulé ; hors capture caméra, réseau et MediaPipe"
+  },
+  "threshold_u8": 168
+}

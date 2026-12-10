@@ -1,0 +1,37 @@
+{
+  "REF_v1_B": {
+    "synth_val_acc_int8_7cl": 0.8591954022988506,
+    "synth_val_macroF1": 0.8798675285591353,
+    "hagrid_val_acc_5cl": 0.831989247311828,
+    "hagrid_val_F1_5cl": 0.8280977436349524,
+    "hagrid_val_autre_to_command": 0.3854166666666667
+  },
+  "SYN_B": {
+    "synth_val_acc_int8_7cl": 0.8074712643678161,
+    "synth_val_macroF1": 0.8411549119342415,
+    "hagrid_val_acc_5cl": 0.8864247311827957,
+    "hagrid_val_F1_5cl": 0.8729253954665669,
+    "hagrid_val_autre_to_command": 0.3368055555555556
+  },
+  "SYN_A3_B": {
+    "synth_val_acc_int8_7cl": 0.8879310344827587,
+    "synth_val_macroF1": 0.9048020622112176,
+    "hagrid_val_acc_5cl": 0.7479838709677419,
+    "hagrid_val_F1_5cl": 0.7561792095445986,
+    "hagrid_val_autre_to_command": 0.17708333333333334
+  },
+  "SYN_A3+REAL_B": {
+    "synth_val_acc_int8_7cl": 0.8850574712643678,
+    "synth_val_macroF1": 0.8990766042714401,
+    "hagrid_val_acc_5cl": 0.9764784946236559,
+    "hagrid_val_F1_5cl": 0.9758735185709103,
+    "hagrid_val_autre_to_command": 0.027777777777777776
+  },
+  "SYN_A3+REAL_C": {
+    "synth_val_acc_int8_7cl": 0.9080459770114943,
+    "synth_val_macroF1": 0.920776225362012,
+    "hagrid_val_acc_5cl": 0.9831989247311828,
+    "hagrid_val_F1_5cl": 0.9828658682247324,
+    "hagrid_val_autre_to_command": 0.03125
+  }
+}
