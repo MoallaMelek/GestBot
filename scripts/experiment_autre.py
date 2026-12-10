@@ -50,7 +50,8 @@ def main() -> None:
     names, other = class_names(cfg), other_class_index(cfg)
     spec = FeatureSpec.from_config(cfg)
     main_run = json.loads((ROOT / "models/selected/selected.json").read_text(encoding="utf-8"))["run_id"]
-    hp = json.loads((ROOT / "experiments" / main_run / "run.json").read_text(encoding="utf-8"))["results"][a.arch]["best_hparams"]
+    run = json.loads((ROOT / "experiments" / main_run / "run.json").read_text(encoding="utf-8"))
+    hp = run["results"][a.arch]["best_hparams"]
     out = {"data": "SYNTHETIC", "arch": a.arch, "hparams": hp, "stream_participants": a.eval_on, "results": {}}
     for f in a.factors:
         with tempfile.TemporaryDirectory() as td:

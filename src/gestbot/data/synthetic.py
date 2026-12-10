@@ -62,13 +62,14 @@ def make_participants(n: int, seed: int = 0) -> list[Participant]:
         out.append(
             Participant(
                 pid=f"S{i + 1:02d}",
-                size=float(rng.uniform(0.88, 1.12)),
-                finger_scale=rng.uniform(0.9, 1.1, 4),
-                palm_width=float(rng.uniform(0.88, 1.12)),
-                flex_style=float(rng.uniform(0.85, 1.1)),
-                thumb_style=float(rng.uniform(-12, 12)),
-                left_ratio=float(rng.choice([0.0, 0.15, 0.3, 0.5])),
-                jitter=float(rng.uniform(0.7, 1.4)),
+                # v2 (2026-12) : morphologies plus variées ; chaque participant utilise les deux mains
+                size=float(rng.uniform(0.82, 1.18)),
+                finger_scale=rng.uniform(0.86, 1.14, 4),
+                palm_width=float(rng.uniform(0.84, 1.16)),
+                flex_style=float(rng.uniform(0.8, 1.15)),
+                thumb_style=float(rng.uniform(-15, 15)),
+                left_ratio=float(rng.uniform(0.3, 0.5)),
+                jitter=float(rng.uniform(0.6, 1.6)),
             )
         )
     return out
@@ -258,6 +259,19 @@ def render_landmarks(gesture: str, rng, p: Participant, cond: dict, left: bool,
     if rng.random() < 0.03 * noise:  # glitch ponctuel d'un landmark (tracker)
         lm[rng.integers(1, 21)] += rng.normal(0, 6 * noise, 2)
     return lm
+
+
+def balanced_conditions(n: int, rng) -> list[dict]:
+    """Plan d'expérience équilibré : éclairage × fond en plan factoriel 2 × 2 (indépendants par
+    construction, chaque combinaison ≈ n/4 fois), gants 15 % et distance tirés indépendamment."""
+    combos = [(e, f) for e in ("bon", "faible") for f in ("uni", "charge")]
+    cells = [combos[i % 4] for i in range(n)]
+    rng.shuffle(cells)
+    out = []
+    for e, f in cells:
+        out.append({"distance": str(rng.choice(list(CONDITIONS["distance"]), p=[0.3, 0.45, 0.25])),
+                    "eclairage": e, "fond": f, "gants": str(rng.choice(["non", "oui"], p=[0.85, 0.15]))})
+    return out
 
 
 def random_condition(rng) -> dict:

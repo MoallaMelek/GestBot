@@ -14,7 +14,7 @@ import pandas as pd
 
 from ..config import REPO_ROOT, class_names, load_config
 from .schema import RAW_COLUMNS
-from .synthetic import SOURCE_TAG, make_participants, random_condition, render_landmarks
+from .synthetic import SOURCE_TAG, balanced_conditions, make_participants, render_landmarks
 
 
 def build(out_dir: Path | None = None, n_participants: int | None = None,
@@ -29,15 +29,15 @@ def build(out_dir: Path | None = None, n_participants: int | None = None,
     for p in make_participants(n_participants, seed):
         for s in range(n_sessions):
             session = f"sess{s + 1}"
-            cond = random_condition(rng)  # conditions par séance (+ variations par exemple)
             rows = []
             for label in names:
                 pc = per_class * (other_factor if label == "AUTRE" else 1)
                 n = pc // n_sessions + (1 if s < pc % n_sessions else 0)
+                # v2 : conditions par exemple, plan 2 × 2 équilibré (la v1 les tirait par séance, ce qui
+                # confondait éclairage et fond sur les 2 participants de test)
+                conds = balanced_conditions(n, rng)
                 for k in range(n):
-                    c = dict(cond)
-                    if rng.random() < 0.35:
-                        c["distance"] = random_condition(rng)["distance"]
+                    c = conds[k]
                     left = bool(rng.random() < p.left_ratio)
                     lm = render_landmarks(label, rng, p, c, left)
                     rows.append({

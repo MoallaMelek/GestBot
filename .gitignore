@@ -13,3 +13,4 @@ data/raw/REAL/**/*.png
 *.key
 .venv/
 models/personal/
+data/external/

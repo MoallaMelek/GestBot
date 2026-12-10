@@ -67,7 +67,9 @@ def build_timeline(duration_s: float = 600.0, seed: int = 3) -> list[Segment]:
 
 def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 600.0, fps: float = 15.0,
                  seed: int = 3, link_rtt_ms: float = 8.0, lib=None,
-                 threshold: int | None = None) -> dict:
+                 threshold: int | None = None, device_factory=None, record_frames: bool = False) -> dict:
+    """device_factory(clock) -> transport (défaut : cœur C du firmware). record_frames : journal image
+    par image (classe, confiance, scores du firmware) pour rejouer d'autres règles de décision."""
     cfg = load_config()
     cl = {c.name: c for c in classes(cfg)}
     rng = np.random.default_rng(seed)
@@ -75,7 +77,8 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
     if participant_ids:
         parts = [p for p in parts if p.pid in participant_ids] or parts
     clock = ManualClock()
-    link = ArduinoLink(lambda: VirtualArduino(clock=clock, lib=lib), clock=clock, sleep=lambda s: clock.advance(s))
+    make = (lambda: device_factory(clock)) if device_factory else (lambda: VirtualArduino(clock=clock, lib=lib))
+    link = ArduinoLink(make, clock=clock, sleep=lambda s: clock.advance(s))
     rt = GestBotRuntime(link, cfg)
     assert link.connect(), link.last_error
     if threshold is not None:
@@ -86,6 +89,7 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
     applied_events = []
     seg_poses: dict = {}
     applied_info: dict = {}
+    frame_log: list = []
     t = 0.0
     si = 0
     frames = 0
@@ -125,6 +129,9 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
         clock.advance(link_rtt_ms / 2000)
         r = rt.step(lm, (640, 480) if lm is not None else None)
         frames += 1
+        if record_frames:
+            frame_log.append({"t": t, "si": si, "hand": r.q_features is not None, "cls": r.device_class,
+                              "conf": r.device_conf, "probs": list(r.device_scores or [])})
         if r.applied:
             applied_events.append((clock(), t, r.leds, si))
             applied_info[len(applied_events) - 1] = {"conf": r.device_conf, "cls": r.device_class,
@@ -133,7 +140,20 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
         clock.advance(max(0.0, dt - link_rtt_ms / 2000))
         t += dt
 
-    # ----------------------------------------------------------------- analyse
+    out = analyse(timeline, applied_events, duration_s, cl, applied_info)
+    out.update({"data": "SYNTHETIC", "fps": fps, "frames": frames, "threshold_u8": int(link.status.threshold),
+                "device_events": link.stats.device_events})
+    if record_frames:
+        out["frame_log"] = frame_log
+        out["timeline"] = timeline
+    return out
+
+
+def analyse(timeline: list[Segment], applied_events: list, duration_s: float, cl: dict,
+            applied_info: dict | None = None) -> dict:
+    """Fausses actions, commandes atteintes et latences à partir des commandes appliquées
+    (tuples (horloge, t, leds, indice_de_segment))."""
+    applied_info = applied_info or {}
     false_actions, correct, latencies = [], 0, []
     tol = 0.6
     for k_ev, (_, ts, leds, si) in enumerate(applied_events):
@@ -174,8 +194,7 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
     lat = sorted(latencies)
     minutes = duration_s / 60
     return {
-        "data": "SYNTHETIC", "duration_s": duration_s, "fps": fps, "frames": frames,
-        "segments": len(timeline), "threshold_u8": int(link.status.threshold),
+        "duration_s": duration_s, "segments": len(timeline),
         "commands_applied": len(applied_events), "commands_correct": correct,
         "false_actions": len(false_actions), "false_actions_per_10min": len(false_actions) / minutes * 10,
         "expected_commands": expected, "reached_commands": reached,
@@ -186,5 +205,43 @@ def run_scenario(participant_ids: list[str] | None = None, duration_s: float = 6
                     "hors capture caméra, réseau et MediaPipe"},
         "false_action_examples": false_actions[:20],
         "false_actions_by_variant": _count([f.get("variant") or f["segment"] for f in false_actions]),
-        "device_events": link.stats.device_events,
     }
+
+
+def replay_decisions(frame_log: list[dict], threshold: int, led_masks: list[int], other_idx: int,
+                     confirmations: int = 2, other_max: int | None = None, margin: int | None = None,
+                     ema: float | None = None) -> list:
+    """Rejoue la décision du firmware sur un journal d'images (mêmes classes/scores) avec une règle
+    éventuellement modifiée. Avec les paramètres par défaut, reproduit exactement gb_decision.c.
+    other_max : rejet si score(AUTRE) > other_max ; margin : rejet si top1 − top2 < margin ;
+    ema : lissage exponentiel des scores avant décision (référence, non embarqué)."""
+    leds, last, streak, events, avg = 0, None, 0, [], None
+    for f in frame_log:
+        if not f["hand"] or f["cls"] is None:
+            last, streak, avg = None, 0, None              # absence de main : confirmation réinitialisée
+            continue
+        probs = np.asarray(f["probs"], float)
+        if ema is not None:
+            avg = probs if avg is None else ema * probs + (1 - ema) * avg
+            probs = avg
+            cls, conf = int(np.argmax(probs)), int(round(probs.max()))
+        else:
+            cls, conf = int(f["cls"]), int(f["conf"])
+        srt = np.sort(probs)[::-1]
+        reject = conf < threshold
+        if not reject and cls != other_idx:
+            if other_max is not None and probs[other_idx] > other_max:
+                reject = True
+            if margin is not None and srt[0] - srt[1] < margin:
+                reject = True
+        if reject:
+            last, streak = None, 0
+            continue
+        streak = streak + 1 if cls == last else 1
+        last = cls
+        if cls == other_idx:
+            continue
+        if streak >= confirmations and led_masks[cls] != leds:
+            leds = led_masks[cls]
+            events.append((None, f["t"], leds, f["si"]))
+    return events
