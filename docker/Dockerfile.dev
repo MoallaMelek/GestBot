@@ -1,0 +1,4 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev gcc-avr avr-libc binutils-avr libsimavr-dev libelf-dev pkg-config make git && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir "tensorflow-cpu>=2.16" scikit-learn matplotlib pandas numpy pyyaml pyserial opencv-python-headless flask pytest ruff
+WORKDIR /work

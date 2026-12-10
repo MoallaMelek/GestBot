@@ -86,7 +86,7 @@ Dernier audit : 2026-12-03 — `pytest` : 90 tests passés — commit de référ
 | F4 | Reset confirmation : trame invalide, perte de liaison | `invalid_input`, `gb_core_tick` | `test_corrupted_frame…`, `test_link_timeout…`, `test_truncated_frame…` | VERIFIED | — |
 | F5 | Journalisation classes/scores/états, erreurs, reconnexion | RESULT/STATUS/EVENT, `monitoring/telemetry.py`, `ArduinoLink` | `test_disconnect_and_reconnect`, `test_telemetry_summary` | VERIFIED | — |
 | F6 | Pas d'allocation dynamique, budgets Flash/RAM/pile/temps | aucun malloc ; `firmware_build.py` | `firmware_budget.json`, tests AVR | VERIFIED (simulation) | — |
-| F7 | Compilation arduino-cli | `gestbot firmware compile`, job CI `arduino-compile` | non exécuté | BLOCKED | téléchargement arduino-cli refusé dans cet environnement |
+| F7 | Compilation arduino-cli | `gestbot firmware compile`, job CI `arduino-compile` | job CI `arduino-compile` vert (runs 48509934032, 48510561705) : Flash 7 432 o (23 %), variables globales 319 o (15 %) pour `arduino:avr:uno` | VERIFIED (compilation réelle, CI) | téléversement sur carte : à faire par le groupe |
 | **Communication (MP §11)** |||||
 | C1 | PC : capture, flux, horodatage, réseau, erreurs | `pc_client.py`, `video_stream.py` | protocole testé ; webcam non | IMPLEMENTED | webcam |
 | C2 | Pi : réception, landmarks, normalisation, int8, envoi, télémétrie, surveillance, scripts | `pi_server.py`, `raspberry_pi/` | `test_network_pc_to_pi…` (tracker factice) | VERIFIED (logique) ; sur Pi BLOCKED | Raspberry Pi |
