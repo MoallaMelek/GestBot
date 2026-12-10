@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Dépendances Python (sans TensorFlow ni AVR : ces tests sont couverts par le job Linux)
+      - name: "Dépendances Python (sans TensorFlow ni AVR, couverts par le job Linux)"
         run: pip install -e ".[studio,dev]" matplotlib scikit-learn pandas
       - name: Tests
         run: pytest -q -rs
