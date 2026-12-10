@@ -31,6 +31,19 @@ jobs:
           name: rapports
           path: reports/
 
+  tests-windows:
+    # reproductibilité Windows : encodage UTF-8, cœur C compilé par `zig cc` (pip ziglang), Arduino virtuel
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances Python (sans TensorFlow ni AVR : ces tests sont couverts par le job Linux)
+        run: pip install -e ".[studio,dev]" matplotlib scikit-learn pandas
+      - name: Tests
+        run: pytest -q -rs
+
   pipeline-quick:
     # régression de bout en bout : données synthétiques → entraînement court → export → budgets
     runs-on: ubuntu-24.04

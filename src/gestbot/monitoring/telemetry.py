@@ -48,7 +48,7 @@ class Telemetry:
 
 
 def summarize(path: Path) -> dict:
-    recs = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    recs = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
     if not recs:
         return {"n": 0}
     dur = recs[-1]["t"] - recs[0]["t"]

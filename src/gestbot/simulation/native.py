@@ -9,6 +9,7 @@ import ctypes
 import hashlib
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from ..config import REPO_ROOT
@@ -26,19 +27,37 @@ def _sources_digest(gen: Path = GEN) -> str:
     return h.hexdigest()[:12]
 
 
+def find_c_compiler() -> list[str] | None:
+    """Compilateur C hôte : gcc/cc/clang du système, sinon `zig cc` (paquet pip `ziglang`,
+    utile sous Windows où aucun compilateur n'est installé par défaut)."""
+    cc = shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+    if cc:
+        return [cc]
+    try:
+        import ziglang  # noqa: F401  (pip install ziglang)
+        return [sys.executable, "-m", "ziglang", "cc"]
+    except ImportError:
+        return None
+
+
 def build_shared(force: bool = False, gen_dir: Path | None = None) -> Path:
     gen = Path(gen_dir or GEN)
-    cc = shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+    cc = find_c_compiler()
     if not cc:
-        raise RuntimeError("compilateur C introuvable (gcc/clang) pour le simulateur logiciel")
+        raise RuntimeError("compilateur C introuvable (gcc/clang, ou `pip install ziglang`) "
+                           "pour le simulateur logiciel")
     BUILD.mkdir(parents=True, exist_ok=True)
-    out = BUILD / f"libgestbot_core_{_sources_digest(gen)}.so"
+    ext = ".dll" if sys.platform == "win32" else ".so"
+    out = BUILD / f"libgestbot_core_{_sources_digest(gen)}{ext}"
     if out.exists() and not force:
         return out
     srcs = [str(p) for p in sorted(INF.glob("*.c"))]
-    cmd = [cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
+    pic = [] if sys.platform == "win32" else ["-fPIC"]
+    cmd = [*cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-shared", *pic,
            f"-I{INF}", f"-I{gen}", *srcs, "-o", str(out)]
-    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"compilation du cœur C échouée : {r.stderr.strip()[:2000]}")
     return out
 
 

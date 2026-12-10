@@ -26,7 +26,7 @@ def qm():
 def test_vectors():
     """Vecteurs int8 embarqués dans firmware/generated/test_vectors.h (un par classe)."""
     import re
-    txt = (ROOT / "firmware" / "generated" / "test_vectors.h").read_text()
+    txt = (ROOT / "firmware" / "generated" / "test_vectors.h").read_text(encoding="utf-8")
     body = txt.split("GB_TV_X")[1].split("};")[0]
     rows = re.findall(r"\{([-0-9, ]+)\}", body)
     return [np.array([int(v) for v in r.split(",")], np.int8) for r in rows]

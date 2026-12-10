@@ -95,5 +95,5 @@ def test_single_preprocessing_implementation():
     from pathlib import Path
     src = Path(__file__).resolve().parents[1] / "src" / "gestbot"
     offenders = [p for p in src.rglob("*.py") if p.name != "features.py"
-                 and "def landmarks_to_features" in p.read_text()]
+                 and "def landmarks_to_features" in p.read_text(encoding="utf-8")]
     assert not offenders

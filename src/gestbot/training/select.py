@@ -44,7 +44,7 @@ def benchmark_and_select(run_dir: Path | None = None, export: bool = True) -> di
     names = class_names(cfg)
     other = other_class_index(cfg)
     run_dir = Path(run_dir or latest_run())
-    run = json.loads((run_dir / "run.json").read_text())
+    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     df, manifest = load_processed(run["dataset_version"])
     split = Split(**run["split"])
     assert_no_leakage(split, df)
@@ -125,12 +125,12 @@ def benchmark_and_select(run_dir: Path | None = None, export: bool = True) -> di
         "split": run["split"], "selection_rule": "plus simple à ≤1 pt du meilleur macro-F1 int8 (val+CV), "
                                                  "perte int8 ≤ 2 pts", "selected": chosen,
         "threshold_u8": int(thr), "threshold_curve_val": curve, "benchmark_val": bench, "test": test,
-        "histories": {a: json.loads((run_dir / a / "history.json").read_text()) for a in qms},
+        "histories": {a: json.loads((run_dir / a / "history.json").read_text(encoding="utf-8")) for a in qms},
         "model_id": f"0x{qm.model_id():08X}",
     }
     out = REPO_ROOT / "reports" / "benchmark.json"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     SELECTED.mkdir(parents=True, exist_ok=True)
     qm.save(SELECTED / "model_int8")
@@ -141,8 +141,8 @@ def benchmark_and_select(run_dir: Path | None = None, export: bool = True) -> di
     np.save(SELECTED / "parity_inputs_int8.npy", quantize_features(Xp, spec))
     info = {"run_id": run["run_id"], "dataset_version": run["dataset_version"],
             "synthetic": manifest["contains_synthetic"], "selected": chosen}
-    (SELECTED / "selected.json").write_text(json.dumps({**info, "threshold_u8": int(thr),
-                                                        "model_id": f"0x{qm.model_id():08X}"}, indent=2))
+    sel_info = {**info, "threshold_u8": int(thr), "model_id": f"0x{qm.model_id():08X}"}
+    (SELECTED / "selected.json").write_text(json.dumps(sel_info, indent=2), encoding="utf-8")
     if export:
         export_headers(qm, info, pick_test_vectors(qm, Xva, yva, spec))
     return report

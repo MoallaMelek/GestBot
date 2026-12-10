@@ -152,12 +152,12 @@ class QuantizedModel:
                                    "s_out": L.s_out, "relu": L.relu})
         arrays["lut"] = self.softmax_lut
         np.savez(path.with_suffix(".npz"), **arrays)
-        path.with_suffix(".json").write_text(json.dumps(meta, indent=2))
+        path.with_suffix(".json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> QuantizedModel:
         path = Path(path)
-        meta = json.loads(path.with_suffix(".json").read_text())
+        meta = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         z = np.load(path.with_suffix(".npz"))
         layers = []
         for k, m in enumerate(meta["layers"]):

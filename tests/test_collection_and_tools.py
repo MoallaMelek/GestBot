@@ -74,10 +74,10 @@ def test_write_mirrored(tmp_path):
     from gestbot.config import DEFAULT_CONFIG
     from gestbot.vision.calibration import write_mirrored
     p = tmp_path / "c.yaml"
-    p.write_text(DEFAULT_CONFIG.read_text())
+    p.write_text(DEFAULT_CONFIG.read_text(encoding="utf-8"), encoding="utf-8")
     write_mirrored(True, p)
     import yaml
-    assert yaml.safe_load(p.read_text())["camera"]["mirrored"] is True
+    assert yaml.safe_load(p.read_text(encoding="utf-8"))["camera"]["mirrored"] is True
 
 
 def test_mediapipe_handedness_conversion():
@@ -134,6 +134,6 @@ def test_studio_api_with_virtual_device():
 def test_reports_have_synthetic_warning():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
-    rep = json.loads((root / "reports/benchmark.json").read_text())
+    rep = json.loads((root / "reports/benchmark.json").read_text(encoding="utf-8"))
     if rep["synthetic"]:
-        assert "SYNTHÉTIQUES" in (root / "reports/resultats.md").read_text()
+        assert "SYNTHÉTIQUES" in (root / "reports/resultats.md").read_text(encoding="utf-8")

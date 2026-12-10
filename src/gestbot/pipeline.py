@@ -81,7 +81,7 @@ def parity():
            "tolerance": tol, "ok": len(X) >= cfg["quantization"]["parity_min_samples"] and dl <= tol
            and dp <= tol and mism == 0}
     REPORTS.mkdir(exist_ok=True)
-    (REPORTS / "parity.json").write_text(json.dumps(res, indent=2))
+    (REPORTS / "parity.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(f"  {res}")
     if not res["ok"]:
         raise SystemExit("parité C/Python ÉCHOUÉE")
@@ -125,7 +125,7 @@ def firmware_budget():
     rep["avr_sim_max_score_diff_vs_python"] = score_diff
     rep["static_stack_per_function"] = sizes["stack_usage_static"]["per_function"]
     REPORTS.mkdir(exist_ok=True)
-    (REPORTS / "firmware_budget.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False))
+    (REPORTS / "firmware_budget.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"  Flash ≈ {rep['flash_bytes_arduino_estimate']} o | RAM ≈ {rep['ram_total_arduino_estimate']} o | "
           f"inférence max {max(us) / 1000:.2f} ms (simavr) | pile mesurée {rep['stack_bytes_simavr_measured']} o | "
           f"écarts de classe AVR/Python : {mism}/{len(res)}")
@@ -138,10 +138,10 @@ def firmware_budget():
 def scenario(duration_s: float = 600.0):
     from .simulation.scenario import run_scenario
     from .training.select import SELECTED
-    sel = json.loads((SELECTED / "selected.json").read_text())
-    run = json.loads((REPO_ROOT / "experiments" / sel["run_id"] / "run.json").read_text())
+    sel = json.loads((SELECTED / "selected.json").read_text(encoding="utf-8"))
+    run = json.loads((REPO_ROOT / "experiments" / sel["run_id"] / "run.json").read_text(encoding="utf-8"))
     r = run_scenario(run["split"]["test"], duration_s=duration_s)
-    (REPORTS / "scenario_10min.json").write_text(json.dumps(r, indent=2, ensure_ascii=False))
+    (REPORTS / "scenario_10min.json").write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"  fausses actions {r['false_actions']} / {duration_s / 60:.0f} min — commandes atteintes "
           f"{r['reached_commands']}/{r['expected_commands']} — données {r['data']}")
     return r

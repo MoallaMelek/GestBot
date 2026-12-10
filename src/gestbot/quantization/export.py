@@ -66,7 +66,7 @@ def export_headers(qm: QuantizedModel, info: dict, test_vectors: list[tuple[np.n
         s.append(f"  {{ {L.n_in}, {L.n_out}, {L.zp_in}, {L.zp_out}, {int(L.relu)}, "
                  f"GB_L{k}_W, GB_L{k}_B, GB_L{k}_M0, GB_L{k}_SH }},\n")
     s.append("};\n\n#endif\n")
-    (out_dir / "model_data.h").write_text("".join(s))
+    (out_dir / "model_data.h").write_text("".join(s), encoding="utf-8")
 
     # ---------------------------------------------------------------- model_config.h
     d = cfg["decision"]
@@ -93,7 +93,7 @@ def export_headers(qm: QuantizedModel, info: dict, test_vectors: list[tuple[np.n
 #define GB_LINK_TIMEOUT_MS {int(d['link_timeout_ms'])}UL
 
 #endif
-""")
+""", encoding="utf-8")
 
     # ---------------------------------------------------------------- quantization_config.h
     q = [head, "#ifndef GB_QUANT_CONFIG_H\n#define GB_QUANT_CONFIG_H\n\n",
@@ -107,7 +107,7 @@ def export_headers(qm: QuantizedModel, info: dict, test_vectors: list[tuple[np.n
     q.append(f"\n/* Logits : réel = (q - GB_OUTPUT_ZP) * GB_OUTPUT_SCALE */\n"
              f"#define GB_OUTPUT_SCALE {last.s_out:.9f}f\n#define GB_OUTPUT_ZP {last.zp_out}\n")
     q.append("\n/* Confiance : p_u8 = softmax entier via GB_SOFTMAX_LUT (0..255 ≈ 0..1) */\n#endif\n")
-    (out_dir / "quantization_config.h").write_text("".join(q))
+    (out_dir / "quantization_config.h").write_text("".join(q), encoding="utf-8")
 
     # ---------------------------------------------------------------- labels.h
     cl = classes(cfg)
@@ -122,7 +122,7 @@ def export_headers(qm: QuantizedModel, info: dict, test_vectors: list[tuple[np.n
         lab.append(f"static const char GB_NAME_{c.index}[] GB_PROGMEM = \"{c.name}\";\n")
     lab.append("static const char* const GB_CLASS_NAMES[7] GB_PROGMEM = { " +
                ", ".join(f"GB_NAME_{c.index}" for c in cl) + " };\n\n#endif\n")
-    (out_dir / "labels.h").write_text("".join(lab))
+    (out_dir / "labels.h").write_text("".join(lab), encoding="utf-8")
 
     # ---------------------------------------------------------------- test_vectors.h
     tv = [head, "#ifndef GB_TEST_VECTORS_H\n#define GB_TEST_VECTORS_H\n\n#include \"gb_platform.h\"\n\n",
@@ -135,12 +135,12 @@ def export_headers(qm: QuantizedModel, info: dict, test_vectors: list[tuple[np.n
               ", ".join(str(int(c)) for _, c, _ in test_vectors) + " };\n")
     tv.append("static const uint8_t GB_TV_CONF[] GB_PROGMEM = { " +
               ", ".join(str(int(p)) for _, _, p in test_vectors) + " };\n\n#endif\n")
-    (out_dir / "test_vectors.h").write_text("".join(tv))
+    (out_dir / "test_vectors.h").write_text("".join(tv), encoding="utf-8")
 
     manifest = {**info, "arch": qm.arch, "model_id": f"0x{mid:08X}", "threshold_u8": int(qm.threshold_u8),
                 "n_params": qm.n_params, "n_macs": qm.n_macs, "flash_param_bytes": qm.flash_bytes(),
                 "fw_version": f"{FW_VERSION[0]}.{FW_VERSION[1]}",
                 "protocol_version": cfg["serial"]["protocol_version"],
                 "generated": time.strftime("%Y-%m-%dT%H:%M:%S")}
-    (out_dir / "model_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    (out_dir / "model_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     return manifest

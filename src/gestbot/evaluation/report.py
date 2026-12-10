@@ -133,7 +133,7 @@ def _pct(x):
 
 def build_report() -> Path:
     FIG.mkdir(parents=True, exist_ok=True)
-    rep = json.loads((REPORTS / "benchmark.json").read_text())
+    rep = json.loads((REPORTS / "benchmark.json").read_text(encoding="utf-8"))
     syn = rep["synthetic"]
     names = list(next(iter(rep["test"].values()))["int8"]["per_class"].keys())
     sel = rep["selected"]
@@ -144,8 +144,8 @@ def build_report() -> Path:
     plot_threshold(rep["threshold_curve_val"], rep["threshold_u8"], FIG / "threshold_val.png", syn)
     plot_confidence(rep["test"][sel]["confidence_int8"], FIG / "confidence_test.png", syn)
 
-    budget = json.loads((REPORTS / "firmware_budget.json").read_text()) if (REPORTS / "firmware_budget.json").exists() else None
-    scen = json.loads((REPORTS / "scenario_10min.json").read_text()) if (REPORTS / "scenario_10min.json").exists() else None
+    budget = json.loads((REPORTS / "firmware_budget.json").read_text(encoding="utf-8")) if (REPORTS / "firmware_budget.json").exists() else None
+    scen = json.loads((REPORTS / "scenario_10min.json").read_text(encoding="utf-8")) if (REPORTS / "scenario_10min.json").exists() else None
     t = rep["test"][sel]
     L = []
     L.append("# Résultats GestBot (générés automatiquement)\n")
@@ -219,7 +219,7 @@ def build_report() -> Path:
             L.append(f"- Délai début du geste → LED (simulé) : p50 {lat['p50']:.0f} ms, p95 {lat['p95']:.0f} ms — {lat['note']}")
     exp_p = REPORTS / "experiment_autre_val.json"
     if exp_p.exists():
-        ex = json.loads(exp_p.read_text())
+        ex = json.loads(exp_p.read_text(encoding="utf-8"))
         L.append("\n## Expérience : enrichissement de la classe AUTRE (décision sur la validation)\n")
         L.append("| AUTRE × | Seuil | Rappel AUTRE (test) | AUTRE→valide (test) | Fausses actions flux val. 10 min | Commandes atteintes |")
         L.append("|---:|---:|---:|---:|---:|---:|")
@@ -230,5 +230,5 @@ def build_report() -> Path:
                  "de collecte n'est donc pas modifié sur cette base. À refaire sur données réelles, sur plusieurs "
                  "participants (validation croisée), avant toute décision.\n")
     out = REPORTS / "resultats.md"
-    out.write_text("\n".join(L) + "\n")
+    out.write_text("\n".join(L) + "\n", encoding="utf-8")
     return out

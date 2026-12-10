@@ -115,7 +115,7 @@ def stack_usage(su_dir: Path) -> dict:
     """Pile par fonction (gcc -fstack-usage) + pire chaîne d'appels connue (analyse manuelle du graphe)."""
     per = {}
     for f in su_dir.glob("*.su"):
-        for line in f.read_text().splitlines():
+        for line in f.read_text(encoding="utf-8").splitlines():
             loc, n, kind = line.rsplit("\t", 2)
             per[loc.split(":")[-1]] = int(n)
     # chaîne la plus profonde : main → gb_core_feed → handle_frame → handle_features → gb_model_infer
@@ -165,10 +165,10 @@ def run_avr_sim(schedule: list[tuple[int, bytes]], variant: str = "default", ext
             raise RuntimeError(f"simavr : {r.stderr}")
         tx = (pre.with_suffix(".tx")).read_bytes()
         leds = []
-        for line in pre.with_suffix(".leds").read_text().splitlines():
+        for line in pre.with_suffix(".leds").read_text(encoding="utf-8").splitlines():
             c, m = line.split()
             leds.append((int(c) / 16000.0, int(m)))
-        stats = json.loads(pre.with_suffix(".json").read_text())
+        stats = json.loads(pre.with_suffix(".json").read_text(encoding="utf-8"))
     return {"tx": tx, "leds": leds, "stats": stats}
 
 
@@ -256,11 +256,12 @@ def export_wokwi(sizes_wokwi: dict | None = None) -> list[str]:
     web = WOKWI / "web"
     web.mkdir(exist_ok=True)
     for p in core_files():
-        txt = p.read_text()
+        txt = p.read_text(encoding="utf-8")
         if p.name == "gb_core.c":
             txt = "#define GB_DEFAULT_TEXT 1 /* projet wokwi.com : sorties lisibles */\n" + txt
-        (web / p.name).write_text(txt)
-    ino = (SKETCH / "gestbot.ino").read_text().replace('#include "src/gestbot_core/gb_core.h"', '#include "gb_core.h"')
-    (web / "sketch.ino").write_text(ino)
+        (web / p.name).write_text(txt, encoding="utf-8")
+    ino = (SKETCH / "gestbot.ino").read_text(encoding="utf-8")
+    ino = ino.replace('#include "src/gestbot_core/gb_core.h"', '#include "gb_core.h"')
+    (web / "sketch.ino").write_text(ino, encoding="utf-8")
     shutil.copy2(WOKWI / "diagram.json", web / "diagram.json")
     return out

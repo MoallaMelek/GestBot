@@ -43,7 +43,7 @@ def expected_model_id() -> int | None:
     p = REPO_ROOT / "firmware" / "generated" / "model_manifest.json"
     if not p.exists():
         return None
-    return int(json.loads(p.read_text())["model_id"], 16)
+    return int(json.loads(p.read_text(encoding="utf-8"))["model_id"], 16)
 
 
 @dataclass
@@ -231,7 +231,7 @@ def make_transport_factory(mode: str, cfg: dict | None = None, port: str | None 
 
 def model_manifest() -> dict:
     p = Path(REPO_ROOT / "firmware" / "generated" / "model_manifest.json")
-    return json.loads(p.read_text()) if p.exists() else {}
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
 def virtual_factory(model=None, gen_dir=None):

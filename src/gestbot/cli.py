@@ -75,7 +75,17 @@ def cmd_sim(a):
         print([decode_device_frame(f) for f in FrameParser().feed(r["tx"])], r["stats"])
 
 
+def _utf8_console() -> None:
+    """Console Windows (cp1252) : accents et flèches sans UnicodeEncodeError."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None):
+    _utf8_console()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s", datefmt="%H:%M:%S")
     ap = argparse.ArgumentParser(prog="gestbot", description="GestBot — pipeline TinyMLOps")
     sp = ap.add_subparsers(dest="cmd", required=True)

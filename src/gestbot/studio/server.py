@@ -253,7 +253,7 @@ class Studio:
         s = self.link.status
         exp = expected_model_id()
         man_p = REPO_ROOT / "firmware" / "generated" / "model_manifest.json"
-        man = json.loads(man_p.read_text()) if man_p.exists() else {}
+        man = json.loads(man_p.read_text(encoding="utf-8")) if man_p.exists() else {}
         return {
             "components": {
                 "source": {"kind": self.source_kind, "ok": True,
@@ -278,7 +278,7 @@ class Studio:
         for k in ["benchmark", "firmware_budget", "parity", "scenario_10min"]:
             p = REPO_ROOT / "reports" / f"{k}.json"
             if p.exists():
-                d = json.loads(p.read_text())
+                d = json.loads(p.read_text(encoding="utf-8"))
                 if k == "benchmark":
                     d = {kk: d[kk] for kk in ["run_id", "dataset_version", "synthetic", "selected", "threshold_u8",
                                                "model_id", "split"]} | {

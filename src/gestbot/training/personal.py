@@ -25,11 +25,11 @@ OUT = REPO_ROOT / "models" / "personal"
 def _reference_data() -> tuple[np.ndarray, np.ndarray]:
     names = class_names()
     root = REPO_ROOT / "data" / "processed"
-    latest = (root / "LATEST").read_text().strip() if (root / "LATEST").exists() else None
+    latest = (root / "LATEST").read_text(encoding="utf-8").strip() if (root / "LATEST").exists() else None
     if not latest or not (root / latest / "features.csv").exists():
         return np.zeros((0, 42), np.float32), np.zeros(0, np.int64)
     X, y = [], []
-    with open(root / latest / "features.csv", newline="") as f:
+    with open(root / latest / "features.csv", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             X.append([float(row[f"f{i}"]) for i in range(42)])
             y.append(names.index(row["label"]))
@@ -105,7 +105,7 @@ def train_personal(samples: dict[str, list[np.ndarray]], progress=None, seed: in
             "samples_per_class": {k: len(v) for k, v in samples.items()}, "holdout_acc_int8": acc,
             "holdout_acc_float": acc_f, "loss": hist, "threshold_u8": qm.threshold_u8,
             "note": "1 personne, 1 séance : contrôle optimiste, non validé scientifiquement"}
-    (OUT / "personal.json").write_text(json.dumps(info, indent=2))
+    (OUT / "personal.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     return {"model": qm, **info}
 
 
@@ -114,7 +114,7 @@ def load_personal():
     p = OUT / "model_int8.json"
     if not p.exists():
         return None, None
-    return QuantizedModel.load(OUT / "model_int8"), json.loads((OUT / "personal.json").read_text())
+    return QuantizedModel.load(OUT / "model_int8"), json.loads((OUT / "personal.json").read_text(encoding="utf-8"))
 
 
 def export_personal_headers(qm) -> Path:

@@ -46,7 +46,7 @@ def main() -> None:
     counts: dict[str, int] = {}
     rows_by_user: dict[str, list] = {}
     for f in sorted(a.ann_dir.glob("*.json")):
-        ann = json.loads(f.read_text())
+        ann = json.loads(f.read_text(encoding="utf-8"))
         for key, item in ann.items():
             for lab, lms in zip(item.get("labels", []), item.get("landmarks", [])):
                 target = MAPPING.get(lab)

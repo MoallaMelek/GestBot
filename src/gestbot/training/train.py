@@ -122,7 +122,7 @@ def run_training(version: str | None = None, archs: list[str] | None = None, cv:
                  **{f"W{k}": W for k, (W, _, _) in enumerate(ws)},
                  **{f"b{k}": b for k, (_, b, _) in enumerate(ws)},
                  relu=np.array([r for _, _, r in ws]))
-        (arch_dir / "history.json").write_text(json.dumps(best["history"]))
+        (arch_dir / "history.json").write_text(json.dumps(best["history"]), encoding="utf-8")
         cv_scores = None
         if cv:  # validation croisée par participant sur train+val, hyperparamètres fixés
             dev = split.train + split.val
@@ -151,20 +151,20 @@ def run_training(version: str | None = None, archs: list[str] | None = None, cv:
         "config": cfg, "n_train": int(len(Xtr)), "n_train_augmented": int(len(Xtr_aug)),
         "n_val": int(len(Xva)), "class_names": class_names(cfg), "results": results,
     }
-    (run_dir / "run.json").write_text(json.dumps(run, indent=2, ensure_ascii=False))
+    (run_dir / "run.json").write_text(json.dumps(run, indent=2, ensure_ascii=False), encoding="utf-8")
     MODELS.mkdir(exist_ok=True)
     reg = MODELS / "registry.json"
-    registry = json.loads(reg.read_text()) if reg.exists() else {"runs": []}
+    registry = json.loads(reg.read_text(encoding="utf-8")) if reg.exists() else {"runs": []}
     registry["runs"].append({"run_id": run_id, "dataset_version": manifest["version"],
                              "synthetic": manifest["contains_synthetic"],
                              "val_macro_f1": {a: r["val_macro_f1"] for a, r in results.items()}})
-    reg.write_text(json.dumps(registry, indent=2))
-    (EXPERIMENTS / "LATEST").write_text(run_id + "\n")
+    reg.write_text(json.dumps(registry, indent=2), encoding="utf-8")
+    (EXPERIMENTS / "LATEST").write_text(run_id + "\n", encoding="utf-8")
     return run_dir
 
 
 def latest_run() -> Path:
-    return EXPERIMENTS / (EXPERIMENTS / "LATEST").read_text().strip()
+    return EXPERIMENTS / (EXPERIMENTS / "LATEST").read_text(encoding="utf-8").strip()
 
 
 def load_float_weights(arch_dir: Path) -> list[tuple]:

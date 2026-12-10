@@ -175,10 +175,10 @@ def version_dataset(files: list[Path], name_hint: str = "") -> tuple[Path, dict]
         "validation": {k: v for k, v in rep.items() if k != "counts_participant_class"},
         "counts_participant_class": rep["counts_participant_class"],
     }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
-    (MANIFEST_DIR / f"{version}.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
-    (PROCESSED_DIR / "LATEST").write_text(version + "\n")
+    (MANIFEST_DIR / f"{version}.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    (PROCESSED_DIR / "LATEST").write_text(version + "\n", encoding="utf-8")
     return out_dir, manifest
 
 
@@ -186,12 +186,12 @@ def latest_version() -> str:
     p = PROCESSED_DIR / "LATEST"
     if not p.exists():
         raise FileNotFoundError("aucun dataset versionné : lancer `gestbot data version`")
-    return p.read_text().strip()
+    return p.read_text(encoding="utf-8").strip()
 
 
 def load_processed(version: str | None = None) -> tuple[pd.DataFrame, dict]:
     version = version or latest_version()
     d = PROCESSED_DIR / version
     df = pd.read_csv(d / "features.csv")
-    manifest = json.loads((d / "manifest.json").read_text())
+    manifest = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
     return df, manifest
