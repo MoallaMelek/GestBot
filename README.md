@@ -22,9 +22,10 @@ seuil de confiance réglé sur la validation. Les LED démarrent éteintes.
 
 ## État du projet
 
-> ⚠️ **Aucune donnée réelle n'a encore été collectée.** Les modèles et rapports actuels sont
-> produits sur des données **synthétiques** clairement marquées : ils valident la chaîne complète,
-> pas la performance sur de vraies personnes. Voir [`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)
+> ⚠️ **Aucune donnée réelle n'a encore été collectée auprès des participants du projet.**
+> Les essais synthétiques valident la chaîne complète ; le banc externe HaGRIDv2 évalue aussi
+> cinq classes sur des données publiques réelles. Ces résultats ne remplacent pas la validation
+> physique ni la collecte auprès des participants du projet. Voir [`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md)
 > pour le statut exact de chaque exigence et [`reports/resultats.md`](reports/resultats.md) pour les
 > résultats générés.
 
