@@ -136,6 +136,8 @@ class ArduinoLink:
                 pass
         self._t = None
         self.status = None
+        self.compatible = None
+        self._sent_at.clear()
 
     # ---------------------------------------------------------------- émission
     def _send(self, msg_type: int, payload: bytes = b"") -> int:
@@ -154,9 +156,10 @@ class ArduinoLink:
 
     def send_features(self, q_features) -> int:
         seq = self._seq
+        data = encode_features(seq, q_features)
         self._seq = (self._seq + 1) & 0xFF
         self._sent_at[seq] = self.clock()
-        self._write(encode_features(seq, q_features))
+        self._write(data)
         self.stats.sent += 1
         return seq
 

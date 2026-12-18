@@ -20,3 +20,24 @@ class DevicePayloadTests(unittest.TestCase):
         self.assertIsInstance(result[0], Status)
         self.assertEqual(result[0].model_id, 42)
         self.assertEqual(link.stats.parse_errors[EventCode.BAD_PAYLOAD], 2)
+
+    def test_invalid_outgoing_features_do_not_create_a_phantom_pending_request(self):
+        transport = Mock()
+        link = ArduinoLink(lambda: transport)
+        link._t = transport
+        with self.assertRaises(ValueError):
+            link.send_features([0] * 41)
+        self.assertEqual(link._seq, 0)
+        self.assertEqual(link._sent_at, {})
+        transport.write.assert_not_called()
+
+    def test_disconnect_clears_old_pending_timestamps_and_compatibility(self):
+        transport = Mock()
+        link = ArduinoLink(lambda: transport)
+        link._t = transport
+        link.compatible = True
+        link.send_features([0] * 42)
+        self.assertTrue(link._sent_at)
+        link.close()
+        self.assertEqual(link._sent_at, {})
+        self.assertIsNone(link.compatible)
