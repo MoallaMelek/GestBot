@@ -11,6 +11,7 @@ JPEG : ~15–30 Ko en 640×480 qualité 80 → ~0,5 Mo/s à 20 i/s, compatible W
 from __future__ import annotations
 
 import json
+import math
 import socket
 import struct
 import threading
@@ -21,6 +22,8 @@ MAX_JPEG = 2_000_000
 
 
 def send_frame(sock: socket.socket, frame_id: int, t_capture: float, jpeg: bytes) -> None:
+    if not 0 < len(jpeg) <= MAX_JPEG or not math.isfinite(t_capture):
+        raise ValueError("trame vidéo invalide")
     sock.sendall(HEADER.pack(MAGIC, frame_id & 0xFFFFFFFF, t_capture, len(jpeg)) + jpeg)
 
 
@@ -36,7 +39,7 @@ def recv_exact(sock: socket.socket, n: int) -> bytes:
 
 def recv_frame(sock: socket.socket) -> tuple[int, float, bytes]:
     magic, fid, t, n = HEADER.unpack(recv_exact(sock, HEADER.size))
-    if magic != MAGIC or n > MAX_JPEG:
+    if magic != MAGIC or not 0 < n <= MAX_JPEG or not math.isfinite(t):
         raise ValueError("en-tête de trame vidéo invalide")
     return fid, t, recv_exact(sock, n)
 

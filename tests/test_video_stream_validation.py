@@ -1,0 +1,30 @@
+import socket
+import unittest
+from unittest.mock import Mock
+
+from gestbot.communication.video_stream import HEADER, MAGIC, MAX_JPEG, recv_frame, send_frame
+
+
+class VideoFrameTests(unittest.TestCase):
+    def test_invalid_send_is_rejected_before_writing(self):
+        sock = Mock()
+        for timestamp, payload in ((0.0, b""), (0.0, b"x" * (MAX_JPEG + 1)), (float("nan"), b"x")):
+            with self.subTest(timestamp=timestamp, size=len(payload)), self.assertRaises(ValueError):
+                send_frame(sock, 1, timestamp, payload)
+        sock.sendall.assert_not_called()
+
+    def test_receiver_rejects_invalid_header_before_waiting_for_payload(self):
+        for timestamp, size in ((0.0, 0), (0.0, MAX_JPEG + 1), (float("inf"), 1)):
+            with self.subTest(timestamp=timestamp, size=size):
+                left, right = socket.socketpair()
+                with left, right:
+                    right.settimeout(0.25)
+                    left.sendall(HEADER.pack(MAGIC, 7, timestamp, size))
+                    with self.assertRaises(ValueError):
+                        recv_frame(right)
+
+    def test_valid_frame_round_trip(self):
+        left, right = socket.socketpair()
+        with left, right:
+            send_frame(left, 7, 1.25, b"jpeg")
+            self.assertEqual(recv_frame(right), (7, 1.25, b"jpeg"))
