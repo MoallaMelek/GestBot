@@ -10,6 +10,7 @@ CRC calculé sur VER..PAYLOAD. Voir docs/protocole_serie.md.
 from __future__ import annotations
 
 import struct
+from operator import index
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -66,9 +67,13 @@ def encode(msg_type: int, seq: int, payload: bytes = b"", version: int = VERSION
 
 
 def encode_features(seq: int, q_features) -> bytes:
-    data = bytes(int(v) & 0xFF for v in q_features)
-    if len(data) != 42:
+    try:
+        values = [index(v) for v in q_features]
+    except TypeError as exc:
+        raise ValueError("42 caractéristiques int8 attendues") from exc
+    if len(values) != 42 or any(v < -128 or v > 127 for v in values):
         raise ValueError("42 caractéristiques int8 attendues")
+    data = bytes(v & 0xFF for v in values)
     return encode(MsgType.FEATURES, seq, data)
 
 
