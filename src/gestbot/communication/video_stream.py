@@ -63,8 +63,7 @@ class LatestFrame:
 
     def get(self, timeout: float = 1.0):
         with self._cv:
-            if self._item is None:
-                self._cv.wait(timeout)
+            self._cv.wait_for(lambda: self._item is not None, timeout)
             item, self._item = self._item, None
             return item
 

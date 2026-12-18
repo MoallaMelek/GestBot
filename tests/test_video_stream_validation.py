@@ -1,8 +1,10 @@
 import socket
+import threading
+import time
 import unittest
 from unittest.mock import Mock
 
-from gestbot.communication.video_stream import HEADER, MAGIC, MAX_JPEG, recv_frame, send_frame
+from gestbot.communication.video_stream import HEADER, MAGIC, MAX_JPEG, LatestFrame, recv_frame, send_frame
 
 
 class VideoFrameTests(unittest.TestCase):
@@ -28,3 +30,32 @@ class VideoFrameTests(unittest.TestCase):
         with left, right:
             send_frame(left, 7, 1.25, b"jpeg")
             self.assertEqual(recv_frame(right), (7, 1.25, b"jpeg"))
+
+
+class LatestFrameTests(unittest.TestCase):
+    def test_spurious_wakeup_does_not_finish_a_pending_read(self):
+        latest = LatestFrame()
+        started = threading.Event()
+        seen = []
+        def reader():
+            started.set()
+            seen.append(latest.get(timeout=0.5))
+        worker = threading.Thread(target=reader)
+        worker.start()
+        self.assertTrue(started.wait(0.2))
+        # Notify without any frame, then publish a real item.
+        for _ in range(3):
+            with latest._cv:
+                latest._cv.notify_all()
+            time.sleep(0.01)
+        latest.put("frame")
+        worker.join(1.0)
+        self.assertEqual(seen, ["frame"])
+
+    def test_latest_overwrites_unconsumed_frame(self):
+        latest = LatestFrame()
+        latest.put("old")
+        latest.put("new")
+        self.assertEqual(latest.get(timeout=0), "new")
+        self.assertEqual((latest.received, latest.dropped), (2, 1))
+        self.assertIsNone(latest.get(timeout=0))
