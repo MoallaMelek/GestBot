@@ -12,10 +12,17 @@ import numpy as np
 
 def infer_mirrored(samples_px: list[np.ndarray], min_votes: int = 5) -> tuple[bool | None, dict]:
     """samples_px : landmarks (21,2) capturés pendant que l'utilisateur pointe vers SA droite."""
+    if min_votes < 1:
+        raise ValueError("min_votes doit être positif")
     votes = []
     for lm in samples_px:
+        lm = np.asarray(lm, dtype=np.float64)
+        if lm.shape != (21, 2) or not np.isfinite(lm).all():
+            continue
         dx = float(lm[8, 0] - lm[0, 0])
-        scale = float(np.linalg.norm(lm[9] - lm[0])) or 1.0
+        scale = float(np.linalg.norm(lm[9] - lm[0]))
+        if not np.isfinite(scale) or scale <= 0:
+            continue
         if abs(dx) / scale > 0.6:          # geste horizontal net
             votes.append(dx > 0)
     info = {"n_samples": len(samples_px), "n_votes": len(votes),
