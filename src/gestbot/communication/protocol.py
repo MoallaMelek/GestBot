@@ -194,9 +194,15 @@ class FrameParser:
 
 def decode_device_frame(frame: Frame):
     if frame.type == MsgType.RESULT:
+        if len(frame.payload) != Result.SIZE:
+            raise ValueError("taille RESULT invalide")
         return Result.decode(frame.payload)
     if frame.type == MsgType.STATUS:
+        if len(frame.payload) != Status.SIZE:
+            raise ValueError("taille STATUS invalide")
         return Status.decode(frame.payload)
     if frame.type == MsgType.EVENT:
+        if len(frame.payload) != 2:
+            raise ValueError("taille EVENT invalide")
         return Event.decode(frame.payload)
     return frame

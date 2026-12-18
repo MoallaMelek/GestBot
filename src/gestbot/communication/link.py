@@ -189,7 +189,12 @@ class ArduinoLink:
             return []
         out = []
         for fr in self._parser.feed(data):
-            msg = decode_device_frame(fr)
+            try:
+                msg = decode_device_frame(fr)
+            except ValueError:
+                code = int(EventCode.BAD_PAYLOAD)
+                self._parser.errors[code] = self._parser.errors.get(code, 0) + 1
+                continue
             if isinstance(msg, Result):
                 self.results.append(msg)
                 self.stats.results += 1
