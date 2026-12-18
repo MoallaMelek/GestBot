@@ -5,9 +5,17 @@ import numpy as np
 
 
 def confusion(y, p, n=7) -> np.ndarray:
+    y, p = np.asarray(y), np.asarray(p)
+    if n < 1 or y.ndim != 1 or p.shape != y.shape:
+        raise ValueError("labels and predictions must be paired one-dimensional arrays")
+    for values in (y, p):
+        if not np.issubdtype(values.dtype, np.number) or np.iscomplexobj(values):
+            raise ValueError("class labels must be numeric integers")
+        if (not np.isfinite(values).all() or (values != np.floor(values)).any()
+                or (values < 0).any() or (values >= n).any()):
+            raise ValueError("class labels must be integers in [0, n)")
     cm = np.zeros((n, n), np.int64)
-    for a, b in zip(y, p):
-        cm[int(a), int(b)] += 1
+    np.add.at(cm, (y.astype(np.intp), p.astype(np.intp)), 1)
     return cm
 
 
